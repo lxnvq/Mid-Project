@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valencia Tjandra — Home</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+
+    /* ── Twinkling stars ── */
+    .hero-stars {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+    }
+    .hero-stars span {
+      position: absolute; border-radius: 50%;
+      background: #c8d8e8; opacity: 0;
+      animation: starFade 6s infinite ease-in-out;
+    }
+    .hero-stars span:nth-child(1)  { width:2px;height:2px; top:8%;  left:14%; animation-delay:0s;   animation-duration:4s; }
+    .hero-stars span:nth-child(2)  { width:1px;height:1px; top:22%; left:78%; animation-delay:1.4s; animation-duration:5s; }
+    .hero-stars span:nth-child(3)  { width:2px;height:2px; top:65%; left:6%;  animation-delay:2.8s; animation-duration:4.5s; }
+    .hero-stars span:nth-child(4)  { width:1px;height:1px; top:80%; left:88%; animation-delay:0.6s; animation-duration:6s; }
+    .hero-stars span:nth-child(5)  { width:2px;height:2px; top:35%; left:92%; animation-delay:3.5s; animation-duration:5s; }
+    .hero-stars span:nth-child(6)  { width:1px;height:1px; top:90%; left:28%; animation-delay:1.9s; animation-duration:4s; }
+    .hero-stars span:nth-child(7)  { width:2px;height:2px; top:18%; left:50%; animation-delay:4.2s; animation-duration:5.5s; }
+    .hero-stars span:nth-child(8)  { width:1px;height:1px; top:55%; left:40%; animation-delay:2.1s; animation-duration:4s; }
+    .hero-stars span:nth-child(9)  { width:1px;height:1px; top:48%; left:62%; animation-delay:3.0s; animation-duration:6s; }
+    .hero-stars span:nth-child(10) { width:2px;height:2px; top:72%; left:20%; animation-delay:0.4s; animation-duration:5s; }
+    .hero-stars span:nth-child(11) { width:1px;height:1px; top:10%; left:35%; animation-delay:5.0s; animation-duration:4.5s; }
+    .hero-stars span:nth-child(12) { width:2px;height:2px; top:30%; left:5%;  animation-delay:1.0s; animation-duration:6s; }
+    @keyframes starFade {
+      0%, 100% { opacity: 0; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.5); }
+    }
+
+    /* ── Faint watermark monogram ── */
+    .hero-watermark {
+      position: absolute; font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(8rem, 22vw, 20rem); font-weight: 600;
+      color: #a8b8c8; opacity: 0.02; letter-spacing: 20px;
+      pointer-events: none; user-select: none; z-index: 0;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      white-space: nowrap;
+    }
+
+    /* ── Halo rings around profile ── */
+    .profile-halo {
+      position: absolute; inset: -28px; border-radius: 50%;
+      border: 1px solid #a8b8c818; pointer-events: none;
+    }
+    .profile-halo-2 {
+      position: absolute; inset: -52px; border-radius: 50%;
+      border: 1px solid #a8b8c80c; pointer-events: none;
+    }
+
+    /* ── Decorative rule flanking eyebrow ── */
+    .hero-rule {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 12px; justify-content: center;
+    }
+    .hero-rule::before, .hero-rule::after {
+      content: ''; width: 60px; height: 1px;
+      background: linear-gradient(to right, transparent, #a8b8c840);
+    }
+    .hero-rule::after { background: linear-gradient(to left, transparent, #a8b8c840); }
+    .hero-rule-icon { font-size: 0.55rem; color: #a8b8c8; opacity: 0.5; letter-spacing: 5px; }
+
+    /* ── Scroll indicator ── */
+    .scroll-hint {
+      position: absolute; bottom: 28px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      opacity: 0.3; pointer-events: none;
+      animation: scrollBob 2.5s ease-in-out infinite;
+    }
+    .scroll-hint span {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.48rem; letter-spacing: 4px;
+      color: #a8b8c8; text-transform: uppercase;
+    }
+    .scroll-hint-line {
+      width: 1px; height: 32px;
+      background: linear-gradient(to bottom, #a8b8c8, transparent);
+    }
+    @keyframes scrollBob {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ── About strip ── */
+    .about-strip { position: relative; overflow: hidden; }
+
+    /* Chapter rule above about */
+    .about-chapter-rule {
+      display: flex; align-items: center;
+      max-width: 900px; margin: 0 auto;
+      padding: 0 40px 32px;
+    }
+    .about-chapter-rule::before, .about-chapter-rule::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, #a8b8c828, transparent);
+    }
+    .about-chapter-rule span {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.5rem; letter-spacing: 7px;
+      color: #a8b8c8; opacity: 0.4;
+      padding: 0 18px; white-space: nowrap;
+    }
+
+    /* Vertical divider between text and stats */
+    .about-divider {
+      width: 1px; align-self: stretch; min-height: 160px; margin: 0 12px;
+      background: linear-gradient(to bottom, transparent, #a8b8c828, transparent);
+    }
+
+    /* Numbered stat badges */
+    .stat-item { position: relative; padding-left: 28px; }
+    .stat-num {
+      position: absolute; left: 0; top: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.48rem; color: #a8b8c8; opacity: 0.3; letter-spacing: 1px;
+    }
+    .stat-item .stat-label::before {
+      content: '✦ '; font-size: 0.4rem; opacity: 0.45; vertical-align: middle;
+    }
+
+    /* ── Skills section ── */
+    .skills-section { position: relative; }
+    .skills-section::before {
+      content: '⚡︎˖';
+      position: absolute; font-family: 'Cinzel', Georgia, serif;
+      font-size: 7rem; font-weight: 600; color: #a8b8c8; opacity: 0.022;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      pointer-events: none; letter-spacing: 16px; white-space: nowrap;
+    }
+
+    /* Clip-path badge on skill tags */
+    .skill-tag {
+      clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+    }
+
+    /* Bottom ornament */
+    .skills-divider {
+      display: flex; align-items: center;
+      max-width: 260px; margin: 48px auto 0;
+    }
+    .skills-divider::before, .skills-divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, #a8b8c828);
+    }
+    .skills-divider::after { background: linear-gradient(to left, transparent, #a8b8c828); }
+    .skills-divider span { font-size: 0.52rem; color: #a8b8c8; opacity: 0.4; padding: 0 12px; }
+
+  
+
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <span class="nav-logo">VALENCIA.</span>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-deco-1"></div>
+    <div class="hero-deco-2"></div>
+    <div class="hero-stars" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="hero-watermark" aria-hidden="true"></div>
+
+    <div class="profile-wrap fade-in">
+      <div class="profile-halo"></div>
+      <div class="profile-halo-2"></div>
+      <div class="profile-ring-outer"></div>
+      <div class="profile-ring-inner"></div>
+      <img src="images/profilpic.jpeg" alt="Foto Profil Valencia Tjandra" class="profile-img">
+    </div>
+
+    <p class="hero-eyebrow fade-in">— Hello, World —</p>
+    <div class="hero-rule fade-in" aria-hidden="true">
+      <span class="hero-rule-icon">· ✦ ·</span>
+    </div>
+    <h1 class="fade-in"><span>Valencia Tjandra</span></h1>
+    <p class="hero-sub fade-in">Informatics Student</p>
+    <div class="hero-btns fade-in">
+      <a href="contact.html" class="btn-primary">Contact Me</a>
+      <a href="gallery.html" class="btn-secondary">See My Work</a>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint" aria-hidden="true">
+      <span>Scroll</span>
+      <div class="scroll-hint-line"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about-strip">
+    <div class="about-chapter-rule" aria-hidden="true">
+      <span>· · ✦ About ✦ · ·</span>
+    </div>
+    <div class="about-inner">
+      <div class="about-text fade-in">
+        <p class="eyebrow">About Me</p>
+        <h2>Passionate Developer<br><span>&amp; Visual Thinker</span></h2>
+        <p>I'm currently in my fourth semester studying Informatics Engineering at Sam Ratulangi University, Manado. I have a strong interest in web development and intuitive user interface design.</p>
+        <p>In my spare time, I enjoy capturing moments through photography.</p>
+      </div>
+      <div class="about-divider" aria-hidden="true"></div>
+      <div class="about-stats fade-in">
+        <div class="stat-item">
+          <span class="stat-num">01</span>
+          <p class="stat-label">Skills</p>
+          <p>UI/UX · Figma · MySQL</p>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">02</span>
+          <p class="stat-label">Education</p>
+          <p>Informatics Engineering Undergraduate<br>2024–present</p>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">03</span>
+          <p class="stat-label">Location</p>
+          <p>Manado, North Sulawesi</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="skills-section">
+    <p class="eyebrow fade-in">My Expertise</p>
+    <h2 class="fade-in">Skills &amp; <span>Technologies</span></h2>
+    <div class="skills-grid">
+      <span class="skill-tag fade-in">UI/UX</span>
+      <span class="skill-tag fade-in">Figma</span>
+      <span class="skill-tag fade-in">MySQL</span>
+    </div>
+    <div class="skills-divider" aria-hidden="true"><span>· ✦ ·</span></div>
+  </section>
+
+  <footer class="site-footer">
+    <p>© 2026 Valencia Tjandra — ❤</p>
+  </footer>
+
+  <div class="candle-wrap" id="candle-wrap" aria-hidden="true"></div>
+  <script src="main.js"></script>
+</body>
+</html>
+<script>
+(function(){const w=document.getElementById("candle-wrap");for(let i=0;i<6;i++){const c=document.createElement("div");c.className="candle";c.style.left=(5+Math.random()*90)+"%";c.style.animationDuration=(16+Math.random()*14)+"s";c.style.animationDelay=(Math.random()*-22)+"s";c.innerHTML='<div style="position:relative"><div class="candle-glow"></div><div class="candle-flame"></div></div><div class="candle-body"></div><div class="candle-drip"></div>';w.appendChild(c);}})();
+</script>

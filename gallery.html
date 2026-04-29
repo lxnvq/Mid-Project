@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valencia Tjandra — Gallery</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+
+    /* ── Gallery z-index ── */
+    .gallery-main, .page-header, .navbar, .site-footer { position: relative; z-index: 2; }
+
+    /* ── Footprints canvas behind gallery ── */
+    #footprints-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
+      transition: opacity 1.4s ease;
+    }
+    #footprints-canvas.visible { opacity: 1; }
+
+    /* ── Filter bar ── */
+    .filter-bar-wrap {
+      display: flex; align-items: center; gap: 20px;
+      padding: 40px 40px 0; max-width: 860px; margin: 0 auto;
+      position: relative; z-index: 2;
+    }
+    .filter-bar-wrap::before, .filter-bar-wrap::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, #a8b8c830);
+    }
+    .filter-bar-wrap::after { background: linear-gradient(to left, transparent, #a8b8c830); }
+    .filter-bar { display: flex; gap: 10px; padding: 0; }
+
+    /* ── DONE button sits left of filter bar ── */
+    #done-btn {
+      display: none; align-items: center; gap: 7px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.55rem; letter-spacing: 3px; text-transform: uppercase;
+      color: #a8b8c880; background: transparent; border: none;
+      border-bottom: 1px solid transparent; cursor: pointer;
+      padding-bottom: 3px; white-space: nowrap;
+      transition: color 0.22s, border-color 0.22s;
+    }
+    #done-btn.visible { display: inline-flex; }
+    #done-btn:hover { color: #c8d8e8; border-color: #a8b8c870; }
+
+    .gallery-item { box-shadow: inset 0 0 0 1px #a8b8c80c; }
+    .gallery-item:hover { box-shadow: inset 0 0 0 1px #a8b8c820, 0 14px 40px rgba(0,0,0,0.65); }
+    figcaption.gallery-caption .cat::before { content: '✦ '; font-size: 0.4rem; opacity: 0.6; }
+    .gallery-item:hover figcaption.gallery-caption .title { color: #c8d8e8; }
+    .gallery-item::before {
+      content: ''; position: absolute; top:0; left:0; width:14px; height:14px;
+      border-top: 1px solid #a8b8c820; border-left: 1px solid #a8b8c820;
+      pointer-events: none; z-index: 2; transition: border-color 0.3s;
+    }
+    .gallery-item::after {
+      content: ''; position: absolute; bottom:0; right:0; width:14px; height:14px;
+      border-bottom: 1px solid #a8b8c820; border-right: 1px solid #a8b8c820;
+      pointer-events: none; z-index: 2; transition: border-color 0.3s;
+    }
+    .gallery-item:hover::before { border-color: #a8b8c840; }
+    .gallery-item:hover::after  { border-color: #a8b8c840; }
+    .gallery-row-divider { display: flex; align-items: center; margin: 2px 0; }
+    .gallery-row-divider::before, .gallery-row-divider::after {
+      content:''; flex:1; height:1px;
+      background: linear-gradient(to right, transparent, #a8b8c810, transparent);
+    }
+    .gallery-row-divider span { font-size:0.42rem; color:#a8b8c8; opacity:0.2; padding:0 10px; letter-spacing:3px; }
+    .gallery-count {
+      text-align: center; font-family: 'Cinzel', Georgia, serif;
+      font-size:0.55rem; letter-spacing:5px; color:#a8b8c8; opacity:0.3;
+      text-transform: uppercase; padding:24px 0 0; position: relative; z-index:2;
+    }
+
+    /* Lock until revealed */
+    body.gallery-locked .gallery-main,
+    body.gallery-locked .filter-bar-wrap,
+    body.gallery-locked .gallery-count { visibility:hidden; pointer-events:none; }
+
+    /* ════════════════════════════════════════════════
+       WAND CURSOR
+       ════════════════════════════════════════════════ */
+    #wand-cursor { position:fixed; pointer-events:none; z-index:9999; display:none; }
+    .wc-tip-pulse { animation: wcTipPulse 1s ease-in-out infinite alternate; }
+    @keyframes wcTipPulse { from { opacity:0.5; } to { opacity:1; } }
+    .sparkle-p {
+      position:fixed; border-radius:50%; pointer-events:none; z-index:9998;
+      animation: sparkFade 0.7s ease-out forwards;
+    }
+    @keyframes sparkFade {
+      0%   { opacity:0.9; transform:scale(1) translate(0,0); }
+      100% { opacity:0;   transform:scale(0.1) translate(var(--dx),var(--dy)); }
+    }
+
+    /* ════════════════════════════════════════════════
+       MAP OVERLAY — silver tone, wrinkled paper texture
+       ════════════════════════════════════════════════ */
+    .map-parchment {
+      position: fixed; inset: 0; z-index: 9000;
+      background:
+        /* wrinkled paper — diagonal crease shadows */
+        repeating-linear-gradient(
+          34deg,
+          transparent 0px, transparent 38px,
+          rgba(168,184,200,0.018) 38px, rgba(168,184,200,0.018) 39px,
+          transparent 39px, transparent 78px,
+          rgba(140,158,176,0.012) 78px, rgba(140,158,176,0.012) 79px
+        ),
+        repeating-linear-gradient(
+          -28deg,
+          transparent 0px, transparent 52px,
+          rgba(168,184,200,0.014) 52px, rgba(168,184,200,0.014) 53px,
+          transparent 53px, transparent 106px,
+          rgba(148,165,182,0.010) 106px, rgba(148,165,182,0.010) 107px
+        ),
+        /* subtle crumple highlights — lighter streaks */
+        repeating-linear-gradient(
+          62deg,
+          transparent 0px, transparent 90px,
+          rgba(188,202,218,0.022) 90px, rgba(188,202,218,0.022) 91px
+        ),
+        /* silver age-spot clouds */
+        radial-gradient(ellipse at 18% 14%, rgba(148,165,185,0.07) 0%, transparent 32%),
+        radial-gradient(ellipse at 82% 88%, rgba(130,148,168,0.06) 0%, transparent 28%),
+        radial-gradient(ellipse at 72% 18%, rgba(120,140,160,0.05) 0%, transparent 22%),
+        radial-gradient(ellipse at 12% 82%, rgba(140,158,178,0.05) 0%, transparent 26%),
+        /* vignette */
+        radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(3,4,6,0.78) 100%),
+        /* base — same dark as site */
+        #09090d;
+      background-size: 100% 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      cursor: none;
+    }
+    .map-parchment.hidden { display: none; }
+
+    /* Map SVG background */
+    .map-bg-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+      opacity: 0.5;
+    }
+    /* Ensure all overlay content sits above the SVG */
+    .map-parchment > *:not(.map-bg-svg) { position: relative; z-index: 1; }
+
+    /* Map ink grid lines — silver */
+    .map-parchment::before {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          transparent 0px, transparent 42px,
+          rgba(168,184,200,0.045) 42px, rgba(168,184,200,0.045) 43px,
+          transparent 43px, transparent 86px,
+          rgba(148,165,182,0.030) 86px, rgba(148,165,182,0.030) 87px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px, transparent 54px,
+          rgba(158,175,192,0.032) 54px, rgba(158,175,192,0.032) 55px,
+          transparent 55px, transparent 108px,
+          rgba(140,158,176,0.022) 108px, rgba(140,158,176,0.022) 109px
+        );
+    }
+
+    /* Double border frame */
+    .map-parchment::after {
+      content: '';
+      position: absolute; inset: 14px;
+      border: 1px solid rgba(168,184,200,0.14);
+      pointer-events: none;
+      box-shadow: inset 0 0 0 6px rgba(168,184,200,0.03);
+    }
+    .map-frame-inner {
+      position: absolute; inset: 22px;
+      border: 1px solid rgba(168,184,200,0.07);
+      pointer-events: none;
+    }
+
+    /* Corner labels — silver */
+    .map-corner-label {
+      position: absolute; font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.4rem; letter-spacing: 3px;
+      color: #a8b8c8; opacity: 0.20; pointer-events: none; text-transform: uppercase;
+    }
+    .map-corner-label.tl { top:28px; left:28px; }
+    .map-corner-label.tr { top:28px; right:28px; }
+    .map-corner-label.bl { bottom:28px; left:28px; }
+    .map-corner-label.br { bottom:28px; right:28px; }
+
+    /* Compass */
+    .map-compass {
+      position: absolute; bottom: 52px; right: 60px;
+      font-size: 1.6rem; opacity: 0.07; color: #a8b8c8;
+      pointer-events: none; user-select: none;
+      animation: compassSpin 60s linear infinite;
+    }
+    @keyframes compassSpin { to { transform: rotate(360deg); } }
+
+    /* Map text — silver palette */
+    .map-solemnly {
+      font-family: 'Cinzel', Georgia, serif; color: #a8b8c8; text-align: center;
+      font-size: clamp(0.45rem, 1.4vw, 0.65rem); opacity: 0.30;
+      margin-bottom: 22px; letter-spacing: 8px; text-transform: uppercase;
+      position: relative; z-index: 1;
+    }
+    .map-title {
+      font-family: 'Cinzel', Georgia, serif; color: #c8d8e8; text-align: center;
+      font-size: clamp(1.4rem, 4.5vw, 2.4rem); font-weight: 400;
+      opacity: 0.85; margin-bottom: 16px; line-height: 1.5; letter-spacing: 4px;
+      position: relative; z-index: 1;
+      text-shadow: 0 0 30px rgba(168,184,200,0.12);
+    }
+    .map-title em { font-style: italic; color: #dce8f4; }
+    .map-subtitle {
+      font-family: 'IM Fell English', Georgia, serif; color: #7e8ea0; text-align: center;
+      font-size: clamp(0.65rem, 1.8vw, 0.85rem); opacity: 0.55;
+      margin-bottom: 52px; letter-spacing: 2px; font-style: italic;
+      position: relative; z-index: 1;
+    }
+
+    /* Open button — silver */
+    #open-btn {
+      position: relative; z-index: 1;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.6rem; letter-spacing: 6px; text-transform: uppercase;
+      color: #a8b8c8; background: transparent;
+      border: 1px solid rgba(168,184,200,0.26); padding: 14px 58px;
+      cursor: none; overflow: hidden;
+      transition: border-color 0.35s, color 0.35s, box-shadow 0.35s;
+    }
+    #open-btn::before { content:'✦'; position:absolute; left:18px; top:50%; transform:translateY(-50%); font-size:0.38rem; opacity:0.32; color:#a8b8c8; transition:opacity 0.3s; }
+    #open-btn::after  { content:'✦'; position:absolute; right:18px; top:50%; transform:translateY(-50%); font-size:0.38rem; opacity:0.32; color:#a8b8c8; transition:opacity 0.3s; }
+    #open-btn:hover { border-color: rgba(168,184,200,0.58); color: #dce8f4; box-shadow: 0 0 24px rgba(168,184,200,0.08); }
+    #open-btn:hover::before, #open-btn:hover::after { opacity:0.65; }
+
+    /* ════ WAND REVEAL CANVAS ════ */
+    #wand-overlay { position:fixed; inset:0; z-index:9500; pointer-events:none; display:none; }
+    #wand-overlay.active { display:block; }
+    #wand-canvas { width:100%; height:100%; }
+    #wand-anim-svg { position:absolute; pointer-events:none; display:none; }
+    #spell-text {
+      position:absolute; font-family:'Cinzel', Georgia, serif;
+      font-size:clamp(1rem, 2.8vw, 1.5rem); color:#f0e8b0; letter-spacing:6px;
+      text-shadow: 0 0 24px rgba(240,230,160,0.9), 0 0 60px rgba(210,190,100,0.5), 0 0 100px rgba(180,155,80,0.3);
+      opacity:0; white-space:nowrap; pointer-events:none;
+      top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;
+    }
+    #reveal-flash { position:fixed; inset:0; z-index:9400; opacity:0; pointer-events:none; }
+
+  </style>
+</head>
+<body class="gallery-locked">
+
+  <!-- Footprints canvas -->
+  <canvas id="footprints-canvas"></canvas>
+
+  <!-- Wand cursor -->
+  <div id="wand-cursor">
+    <!-- Elegant, longer, more ornate wand -->
+    <svg width="110" height="22" viewBox="0 0 110 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wc-g" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#1a0f06"/>
+          <stop offset="18%"  stop-color="#4a2c10"/>
+          <stop offset="45%"  stop-color="#6e4020"/>
+          <stop offset="72%"  stop-color="#3a2010"/>
+          <stop offset="100%" stop-color="#120a04"/>
+        </linearGradient>
+        <linearGradient id="wc-shine" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="rgba(255,220,160,0.18)"/>
+          <stop offset="50%"  stop-color="rgba(255,220,160,0)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0.1)"/>
+        </linearGradient>
+        <radialGradient id="wc-t" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#fffce8"/>
+          <stop offset="35%"  stop-color="#f0d840"/>
+          <stop offset="70%"  stop-color="#c8a000" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#c8a000" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="wc-glow">
+          <feGaussianBlur stdDeviation="1.4" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="wc-tip-glow">
+          <feGaussianBlur stdDeviation="2.2" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Pommel (butt end) — decorative oval -->
+      <ellipse cx="5" cy="11" rx="5" ry="5" fill="#1a0f06"/>
+      <ellipse cx="5" cy="11" rx="4" ry="4" fill="url(#wc-g)"/>
+      <ellipse cx="5" cy="11" rx="2.5" ry="2.5" fill="rgba(255,200,120,0.08)"/>
+      <!-- Grip -->
+      <rect x="8" y="6.5" width="28" height="9" rx="4.5" fill="#1a0f06"/>
+      <rect x="9" y="7.5" width="26" height="7" rx="3.5" fill="url(#wc-g)"/>
+      <rect x="9" y="7.5" width="26" height="3.5" rx="3.5" fill="url(#wc-shine)" opacity="0.6"/>
+      <!-- Knurling rings on grip -->
+      <rect x="12" y="6.5" width="1.4" height="9" rx="0.7" fill="#0e0804" opacity="0.55"/>
+      <rect x="17" y="6.5" width="1.4" height="9" rx="0.7" fill="#0e0804" opacity="0.55"/>
+      <rect x="22" y="6.5" width="1.4" height="9" rx="0.7" fill="#0e0804" opacity="0.55"/>
+      <rect x="27" y="6.5" width="1.4" height="9" rx="0.7" fill="#0e0804" opacity="0.50"/>
+      <!-- Collar/guard ring -->
+      <rect x="34" y="5" width="5" height="12" rx="2" fill="#120c04"/>
+      <rect x="35" y="6" width="3" height="10" rx="1.5" fill="#3a2410"/>
+      <!-- Shaft — graceful taper -->
+      <path d="M 38 7.5 L 98 10.2 L 98 11.8 L 38 14.5 Z" fill="url(#wc-g)"/>
+      <path d="M 38 7.5 L 98 10.2 L 98 10.8 L 38 9.5 Z" fill="url(#wc-shine)" opacity="0.35"/>
+      <!-- Fine wood grain lines on shaft -->
+      <line x1="40" y1="9" x2="95" y2="11" stroke="rgba(80,45,20,0.18)" stroke-width="0.5"/>
+      <line x1="40" y1="12" x2="95" y2="12.5" stroke="rgba(30,15,5,0.12)" stroke-width="0.4"/>
+      <!-- Tip glow (animated) -->
+      <circle cx="98" cy="11" r="8" fill="url(#wc-t)" class="wc-tip-pulse" filter="url(#wc-tip-glow)"/>
+      <circle cx="98" cy="11" r="1.8" fill="#fffce8" filter="url(#wc-glow)" opacity="0.95"/>
+    </svg>
+  </div>
+
+  <!-- ════ MAP PARCHMENT — opening screen ════ -->
+  <div id="solemnly-overlay" class="map-parchment">
+    <div class="map-frame-inner"></div>
+    <span class="map-corner-label tl"></span>
+    <span class="map-corner-label tr"></span>
+    <span class="map-corner-label bl">Messrs. Moony · Wormtail · Padfoot · Prongs</span>
+    <span class="map-corner-label br">Purveyors of Aids to Magical Mischief-Makers</span>
+    <div class="map-compass" aria-hidden="true">✦</div>
+
+    <!-- ── Marauder's Map SVG Background ──
+         CLEAR ZONE: x 260-740, y 140-480 (centre where text lives)
+         All rooms stay OUTSIDE this zone. Only thin corridors may cross.
+    -->
+    <svg class="map-bg-svg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice"
+         xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <style>
+          .mk       { stroke:rgba(168,184,200,0.22); stroke-width:0.8; fill:none; }
+          .mk-thick { stroke:rgba(168,184,200,0.26); stroke-width:1.1; fill:none; }
+          .mk-fill  { stroke:rgba(168,184,200,0.18); stroke-width:0.7; fill:rgba(168,184,200,0.03); }
+          .mk-med   { stroke:rgba(168,184,200,0.20); stroke-width:0.8; fill:rgba(168,184,200,0.04); }
+          .mk-lbl   { font-family:'Cinzel',Georgia,serif; font-size:6px; fill:rgba(168,184,200,0.26); letter-spacing:1.5px; }
+          .mk-lbl-s { font-family:'Cinzel',Georgia,serif; font-size:4.5px; fill:rgba(168,184,200,0.20); letter-spacing:1px; }
+          .mk-stair { stroke:rgba(168,184,200,0.15); stroke-width:0.5; fill:rgba(168,184,200,0.022); }
+          .mk-dot   { fill:rgba(168,184,200,0.28); }
+          .mk-dash  { stroke:rgba(168,184,200,0.16); stroke-width:0.7; fill:none; stroke-dasharray:4,3; }
+        </style>
+      </defs>
+
+
+      <!-- ═══════════════════════════════════════════════════════
+           OUTER CASTLE PERIMETER
+           ═══════════════════════════════════════════════════════ -->
+      <polygon class="mk-thick" points="
+        75,52  200,40  400,44  500,36  600,44  800,40  925,52
+        938,78  932,200 928,310 938,430 928,568
+        800,580 600,585 500,588 400,585 200,580
+        62,568  55,430  62,310  55,200  62,78  75,52
+      "/>
+
+      <!-- ═══════════════════════════════════════════════════════
+           THIN CORRIDORS that cross (or skim) the centre
+           — kept very narrow so they don't obscure text
+           ═══════════════════════════════════════════════════════ -->
+      <!-- Horizontal spine top -->
+      <rect class="mk-fill" x="75" y="118" width="850" height="18"/>
+      <!-- Horizontal spine bottom -->
+      <rect class="mk-fill" x="75" y="484" width="850" height="18"/>
+      <!-- Vertical spine left -->
+      <rect class="mk-fill" x="155" y="52" width="18" height="516"/>
+      <!-- Vertical spine right -->
+      <rect class="mk-fill" x="827" y="52" width="18" height="516"/>
+      <!-- Grand staircase — very thin vertical through centre -->
+      <rect class="mk-fill" x="491" y="52" width="18" height="516"/>
+      <text class="mk-lbl-s" x="500" y="312" text-anchor="middle"
+            transform="rotate(-90,500,312)" opacity="0.35">Grand Staircase</text>
+
+      <!-- ═══════════════════════════════════════════════════════
+           LEFT WING  (x < 260)  — all rooms here
+           ═══════════════════════════════════════════════════════ -->
+      <!-- Defence Against the Dark Arts -->
+      <rect class="mk-med" x="78" y="54" width="136" height="102" rx="2"/>
+      <text class="mk-lbl" x="146" y="99" text-anchor="middle">Defence Against</text>
+      <text class="mk-lbl" x="146" y="111" text-anchor="middle">the Dark Arts</text>
+
+      <!-- Charms -->
+      <rect class="mk-fill" x="78" y="168" width="112" height="80" rx="2"/>
+      <text class="mk-lbl-s" x="134" y="213" text-anchor="middle">Charms</text>
+
+      <!-- Classroom No. 1 -->
+      <rect class="mk-fill" x="78" y="344" width="112" height="80" rx="2"/>
+      <text class="mk-lbl-s" x="134" y="389" text-anchor="middle">Classroom No.1</text>
+
+      <!-- History of Magic -->
+      <rect class="mk-fill" x="78" y="436" width="130" height="86" rx="2"/>
+      <text class="mk-lbl-s" x="143" y="482" text-anchor="middle">History of Magic</text>
+
+      <!-- Trophy Room -->
+      <rect class="mk-fill" x="78" y="532" width="110" height="44" rx="2"/>
+      <text class="mk-lbl-s" x="133" y="558" text-anchor="middle">Trophy Room</text>
+
+      <!-- Armour Gallery -->
+      <rect class="mk-fill" x="183" y="54" width="68" height="55" rx="2"/>
+      <text class="mk-lbl-s" x="217" y="85" text-anchor="middle">Armour</text>
+
+      <!-- Left staircase -->
+      <g class="mk-stair">
+        <rect x="183" y="250" width="26" height="40" rx="1"/>
+        <line x1="183" y1="257" x2="209" y2="257"/>
+        <line x1="183" y1="264" x2="209" y2="264"/>
+        <line x1="183" y1="271" x2="209" y2="271"/>
+        <line x1="183" y1="278" x2="209" y2="278"/>
+      </g>
+
+      <!-- Secret passage dashed — stays in left zone -->
+      <path class="mk-dash" d="M 175 148 Q 210 132 245 148"/>
+      <text class="mk-lbl-s" x="210" y="144" text-anchor="middle">Secret Passage</text>
+
+      <!-- ═══════════════════════════════════════════════════════
+           RIGHT WING  (x > 740)  — all rooms here
+           ═══════════════════════════════════════════════════════ -->
+      <!-- Astronomy Tower -->
+      <rect class="mk-med" x="786" y="54" width="110" height="104" rx="2"/>
+      <circle class="mk" cx="841" cy="98" r="32"/>
+      <text class="mk-lbl" x="841" y="102" text-anchor="middle">Astronomy</text>
+      <text class="mk-lbl" x="841" y="114" text-anchor="middle">Tower</text>
+
+      <!-- Divination -->
+      <rect class="mk-fill" x="786" y="170" width="110" height="72" rx="2"/>
+      <circle class="mk" cx="841" cy="200" r="18"/>
+      <text class="mk-lbl-s" x="841" y="218" text-anchor="middle">Divination</text>
+
+      <!-- Quidditch Pitch -->
+      <rect class="mk-fill" x="786" y="344" width="110" height="72" rx="2"/>
+      <text class="mk-lbl-s" x="841" y="384" text-anchor="middle">Quidditch Pitch</text>
+      <!-- pitch ellipses -->
+      <ellipse class="mk" cx="841" cy="380" rx="22" ry="12"/>
+
+      <!-- Greenhouse cluster -->
+      <rect class="mk-fill" x="786" y="436" width="72" height="56" rx="8"/>
+      <text class="mk-lbl-s" x="822" y="467" text-anchor="middle">Greenhouse</text>
+      <rect class="mk" x="786" y="499" width="72" height="38" rx="8"/>
+      <text class="mk-lbl-s" x="822" y="522" text-anchor="middle">Greenhouse 2</text>
+
+      <!-- Care of Magical Creatures -->
+      <rect class="mk-fill" x="786" y="544" width="110" height="40" rx="2"/>
+      <text class="mk-lbl-s" x="841" y="568" text-anchor="middle">Care of Magical Creatures</text>
+
+      <!-- Right staircase -->
+      <g class="mk-stair">
+        <rect x="791" y="250" width="26" height="40" rx="1"/>
+        <line x1="791" y1="257" x2="817" y2="257"/>
+        <line x1="791" y1="264" x2="817" y2="264"/>
+        <line x1="791" y1="271" x2="817" y2="271"/>
+        <line x1="791" y1="278" x2="817" y2="278"/>
+      </g>
+
+      <!-- ═══════════════════════════════════════════════════════
+           TOP STRIP  (y < 140)  — towers & turrets
+           ═══════════════════════════════════════════════════════ -->
+      <!-- Gryffindor Tower -->
+      <polygon class="mk-med" points="300,44 325,26 350,44 350,54 300,54"/>
+      <text class="mk-lbl-s" x="325" y="40" text-anchor="middle">Gryffindor</text>
+
+      <!-- Great Hall top portico -->
+      <rect class="mk-med" x="380" y="38" width="120" height="72" rx="3"/>
+      <text class="mk-lbl" x="440" y="78" text-anchor="middle">Great Hall</text>
+      <circle class="mk-dot" cx="400" cy="54" r="2.8"/>
+      <circle class="mk-dot" cx="420" cy="54" r="2.8"/>
+      <circle class="mk-dot" cx="440" cy="54" r="2.8"/>
+      <circle class="mk-dot" cx="460" cy="54" r="2.8"/>
+      <circle class="mk-dot" cx="480" cy="54" r="2.8"/>
+
+      <!-- Ravenclaw Tower -->
+      <polygon class="mk-med" points="650,44 675,26 700,44 700,54 650,54"/>
+      <text class="mk-lbl-s" x="675" y="40" text-anchor="middle">Ravenclaw</text>
+
+      <!-- Moving staircase top cluster -->
+      <g class="mk-stair">
+        <rect x="478" y="84" width="44" height="26" rx="1"/>
+        <line x1="478" y1="90" x2="522" y2="90"/>
+        <line x1="478" y1="96" x2="522" y2="96"/>
+        <line x1="478" y1="102" x2="522" y2="102"/>
+        <text class="mk-lbl-s" x="500" y="115" text-anchor="middle">Moving Staircase</text>
+      </g>
+
+      <!-- ═══════════════════════════════════════════════════════
+           BOTTOM STRIP  (y > 480)  — dungeons & basement
+           ═══════════════════════════════════════════════════════ -->
+      <!-- Library bottom -->
+      <rect class="mk-med" x="300" y="504" width="160" height="78" rx="2"/>
+      <text class="mk-lbl" x="380" y="548" text-anchor="middle">Library</text>
+      <line class="mk" x1="313" y1="518" x2="313" y2="574"/>
+      <line class="mk" x1="329" y1="518" x2="329" y2="574"/>
+      <line class="mk" x1="345" y1="518" x2="345" y2="574"/>
+      <line class="mk" x1="361" y1="518" x2="361" y2="574"/>
+      <line class="mk" x1="377" y1="518" x2="377" y2="574"/>
+      <line class="mk" x1="393" y1="518" x2="393" y2="574"/>
+      <line class="mk" x1="409" y1="518" x2="409" y2="574"/>
+      <line class="mk" x1="425" y1="518" x2="425" y2="574"/>
+      <line class="mk" x1="441" y1="518" x2="441" y2="574"/>
+
+      <!-- Slytherin Dungeons -->
+      <rect class="mk-fill" x="476" y="510" width="100" height="40" rx="2"/>
+      <text class="mk-lbl-s" x="526" y="534" text-anchor="middle">Slytherin Dungeons</text>
+
+      <!-- Potions -->
+      <rect class="mk-med" x="580" y="504" width="145" height="78" rx="2"/>
+      <text class="mk-lbl" x="652" y="548" text-anchor="middle">Potions</text>
+
+      <!-- Hufflepuff Basement -->
+      <rect class="mk-fill" x="476" y="556" width="100" height="30" rx="2"/>
+      <text class="mk-lbl-s" x="526" y="575" text-anchor="middle">Hufflepuff Basement</text>
+
+      <!-- Bottom staircase -->
+      <g class="mk-stair">
+        <rect x="478" y="484" width="44" height="24" rx="1"/>
+        <line x1="478" y1="490" x2="522" y2="490"/>
+        <line x1="478" y1="496" x2="522" y2="496"/>
+        <line x1="478" y1="502" x2="522" y2="502"/>
+      </g>
+
+      <!-- ═══════════════════════════════════════════════════════
+           ORNAMENTAL MAP ELEMENTS
+           ═══════════════════════════════════════════════════════ -->
+      <!-- Forbidden Forest -->
+      <path class="mk-dash" opacity="0.55"
+        d="M 75 52 C 38 80, 18 170, 28 280 C 36 370, 50 450, 62 530"/>
+      <text class="mk-lbl-s" x="40" y="296" text-anchor="middle"
+            transform="rotate(-78,40,296)" opacity="0.55">Forbidden Forest</text>
+
+      <!-- Black Lake -->
+      <ellipse class="mk" cx="882" cy="565" rx="46" ry="20" stroke-dasharray="3,3"/>
+      <text class="mk-lbl-s" x="882" y="568" text-anchor="middle">Black Lake</text>
+
+      <!-- Hagrid's Hut -->
+      <rect class="mk-fill" x="62" y="538" width="32" height="28" rx="3"/>
+      <text class="mk-lbl-s" x="78" y="556" text-anchor="middle">Hagrid's</text>
+
+      <!-- Compass rose (bottom-right corner, well clear of text) -->
+      <g transform="translate(944,574)" opacity="0.16">
+        <line x1="0" y1="-20" x2="0" y2="20" stroke="rgba(168,184,200,0.9)" stroke-width="0.8"/>
+        <line x1="-20" y1="0" x2="20" y2="0" stroke="rgba(168,184,200,0.9)" stroke-width="0.8"/>
+        <line x1="-14" y1="-14" x2="14" y2="14" stroke="rgba(168,184,200,0.5)" stroke-width="0.5"/>
+        <line x1="14" y1="-14" x2="-14" y2="14" stroke="rgba(168,184,200,0.5)" stroke-width="0.5"/>
+        <polygon points="0,-20 3,-7 0,-11 -3,-7" fill="rgba(168,184,200,0.7)"/>
+        <circle cx="0" cy="0" r="2.8" fill="none" stroke="rgba(168,184,200,0.6)" stroke-width="0.6"/>
+        <text font-family="Cinzel,serif" font-size="5" fill="rgba(168,184,200,0.6)" text-anchor="middle" y="-23">N</text>
+      </g>
+
+      <!-- Scale bar (bottom-left, outside clear zone) -->
+      <g transform="translate(62,598)" opacity="0.16">
+        <line x1="0" y1="0" x2="70" y2="0" stroke="rgba(168,184,200,0.8)" stroke-width="0.8"/>
+        <line x1="0" y1="-4" x2="0" y2="4" stroke="rgba(168,184,200,0.8)" stroke-width="0.8"/>
+        <line x1="35" y1="-3" x2="35" y2="3" stroke="rgba(168,184,200,0.7)" stroke-width="0.7"/>
+        <line x1="70" y1="-4" x2="70" y2="4" stroke="rgba(168,184,200,0.8)" stroke-width="0.8"/>
+        <text font-family="Cinzel,serif" font-size="4.5" fill="rgba(168,184,200,0.6)" text-anchor="middle" y="-7" x="35">One Furlong</text>
+      </g>
+    </svg>
+
+    <p class="map-solemnly">I solemnly swear that I am up to no good</p>
+    <h1 class="map-title"><em>Marauder's Gallery</em></h1>
+    <p class="map-subtitle">— Valencia Tjandra —</p>
+    <button id="open-btn">Open</button>
+  </div>
+
+  <!-- ════ WAND ANIMATION ════ -->
+  <div id="wand-overlay">
+    <canvas id="wand-canvas"></canvas>
+    <!-- Elegant wand for the animated reveal sequence -->
+    <svg id="wand-anim-svg" width="240" height="32" viewBox="0 0 240 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wa-g" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#1a0f06"/>
+          <stop offset="20%"  stop-color="#4a2c10"/>
+          <stop offset="50%"  stop-color="#7a4828"/>
+          <stop offset="78%"  stop-color="#3a2010"/>
+          <stop offset="100%" stop-color="#120a04"/>
+        </linearGradient>
+        <linearGradient id="wa-shine" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%"   stop-color="rgba(255,220,160,0.22)"/>
+          <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+        </linearGradient>
+        <radialGradient id="wa-t">
+          <stop offset="0%"   stop-color="#fffce8"/>
+          <stop offset="30%"  stop-color="#f0d840" stop-opacity="0.95"/>
+          <stop offset="65%"  stop-color="#c8a000" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#c8a000" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="wa-glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="wa-tip-f"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- Pommel -->
+      <ellipse cx="7" cy="16" rx="7" ry="7" fill="#1a0f06"/>
+      <ellipse cx="7" cy="16" rx="5.5" ry="5.5" fill="url(#wa-g)"/>
+      <!-- Grip -->
+      <rect x="12" y="9" width="36" height="14" rx="7" fill="#1a0f06"/>
+      <rect x="13" y="10" width="34" height="12" rx="6" fill="url(#wa-g)"/>
+      <rect x="13" y="10" width="34" height="5" rx="5" fill="url(#wa-shine)" opacity="0.55"/>
+      <!-- Knurling -->
+      <rect x="17" y="9"  width="2" height="14" rx="1" fill="#0e0804" opacity="0.55"/>
+      <rect x="23" y="9"  width="2" height="14" rx="1" fill="#0e0804" opacity="0.55"/>
+      <rect x="29" y="9"  width="2" height="14" rx="1" fill="#0e0804" opacity="0.55"/>
+      <rect x="35" y="9"  width="2" height="14" rx="1" fill="#0e0804" opacity="0.50"/>
+      <!-- Collar -->
+      <rect x="45" y="7" width="7" height="18" rx="3" fill="#120c04"/>
+      <rect x="46" y="8" width="5" height="16" rx="2.5" fill="#3a2410"/>
+      <!-- Shaft -->
+      <path d="M 50 10.5 L 222 15 L 222 17 L 50 21.5 Z" fill="url(#wa-g)"/>
+      <path d="M 50 10.5 L 222 15 L 222 15.8 L 50 12.5 Z" fill="url(#wa-shine)" opacity="0.3"/>
+      <!-- Wood grain -->
+      <line x1="55" y1="13" x2="218" y2="15.5" stroke="rgba(80,45,20,0.14)" stroke-width="0.6"/>
+      <line x1="55" y1="17" x2="218" y2="17.5" stroke="rgba(30,15,5,0.10)" stroke-width="0.5"/>
+      <!-- Tip glow -->
+      <circle cx="222" cy="16" r="12" fill="url(#wa-t)" opacity="0" id="wa-tip-glow" filter="url(#wa-tip-f)"/>
+      <circle cx="222" cy="16" r="2.2" fill="#fffce8" filter="url(#wa-glow)"/>
+    </svg>
+    <p id="spell-text"></p>
+  </div>
+  <div id="reveal-flash"></div>
+
+  <!-- ════ MAIN PAGE ════ -->
+  <nav class="navbar">
+    <span class="nav-logo">VALENCIA.</span>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <p class="eyebrow fade-in">Visual Collection</p>
+    <h1 class="fade-in">My <span>Gallery</span></h1>
+    <p class="fade-in">A curated collection of travel, nature, and everyday moments I've captured.</p>
+  </header>
+
+  <div class="filter-bar-wrap fade-in">
+    <!-- Done / Mischief Managed sits at left of filter bar -->
+    <button id="done-btn">← Mischief Managed</button>
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="nature">Nature</button>
+      <button class="filter-btn" data-filter="random">Random</button>
+      <button class="filter-btn" data-filter="animal">Animal</button>
+    </div>
+  </div>
+
+  <main class="gallery-main">
+    <div class="gallery-row">
+      <figure class="gallery-item large tall fade-in" data-category="nature">
+        <img src="images/GoldenTide.jpeg" alt="Golden Tide">
+        <figcaption class="gallery-caption"><p class="cat">Nature</p><p class="title">Golden Tide</p></figcaption>
+      </figure>
+      <figure class="gallery-item tall fade-in" data-category="random">
+        <img src="images/PageInTheDark.jpeg" alt="A Page In The Dark">
+        <figcaption class="gallery-caption"><p class="cat">Random</p><p class="title">A Page In The Dark</p></figcaption>
+      </figure>
+    </div>
+    <div class="gallery-row-divider" aria-hidden="true"><span>· ✦ ·</span></div>
+    <div class="gallery-row">
+      <figure class="gallery-item medium fade-in" data-category="animal">
+        <img src="images/EveningByTheGlass.jpeg" alt="Evening By The Glass">
+        <figcaption class="gallery-caption"><p class="cat">Animal</p><p class="title">Evening By The Glass</p></figcaption>
+      </figure>
+      <figure class="gallery-item medium fade-in" data-category="nature">
+        <img src="images/SunlightInSilence.jpeg" alt="Sunlight In Silence">
+        <figcaption class="gallery-caption"><p class="cat">Nature</p><p class="title">Sunlight In Silence</p></figcaption>
+      </figure>
+      <figure class="gallery-item medium fade-in" data-category="random">
+        <img src="images/AmberLights.jpeg" alt="Amber Lights">
+        <figcaption class="gallery-caption"><p class="cat">Random</p><p class="title">Amber Lights</p></figcaption>
+      </figure>
+    </div>
+    <div class="gallery-row-divider" aria-hidden="true"><span>· ✦ ·</span></div>
+    <div class="gallery-row">
+      <figure class="gallery-item short fade-in" data-category="nature">
+        <img src="images/SilentHorizon.jpeg" alt="Silent Horizon">
+        <figcaption class="gallery-caption"><p class="cat">Nature</p><p class="title">Silent Horizon</p></figcaption>
+      </figure>
+      <figure class="gallery-item short fade-in" data-category="animal">
+        <img src="images/CocoaInTheSun.jpeg" alt="Cocoa In The Sun">
+        <figcaption class="gallery-caption"><p class="cat">Animal</p><p class="title">Cocoa In The Sun</p></figcaption>
+      </figure>
+      <figure class="gallery-item short fade-in" data-category="nature">
+        <img src="images/HiddenGlow.jpeg" alt="Hidden Glow">
+        <figcaption class="gallery-caption"><p class="cat">Nature</p><p class="title">Hidden Glow</p></figcaption>
+      </figure>
+      <figure class="gallery-item short fade-in" data-category="random">
+        <img src="images/QuietCoastline.jpeg" alt="Quiet Coastline">
+        <figcaption class="gallery-caption"><p class="cat">Random</p><p class="title">Quiet Coastline</p></figcaption>
+      </figure>
+    </div>
+    <p class="gallery-count fade-in">· · · 8 Photographs · · ·</p>
+  </main>
+
+  <footer class="site-footer"><p>© 2026 Valencia Tjandra — ❤</p></footer>
+
+  <script src="main.js"></script>
+  <script>
+  (function () {
+    const solemnly   = document.getElementById('solemnly-overlay');
+    const wandCursor = document.getElementById('wand-cursor');
+    const openBtn    = document.getElementById('open-btn');
+    const wandOvl    = document.getElementById('wand-overlay');
+    const wandSvg    = document.getElementById('wand-anim-svg');
+    const spellTxt   = document.getElementById('spell-text');
+    const flash      = document.getElementById('reveal-flash');
+    const doneBtn    = document.getElementById('done-btn');
+    const fpCanvas   = document.getElementById('footprints-canvas');
+    const wCanvas    = document.getElementById('wand-canvas');
+    const ctx        = wCanvas.getContext('2d');
+    const fpCtx      = fpCanvas.getContext('2d');
+
+    /* ════ WAND CURSOR ════ */
+    let cursorOn = true;
+    wandCursor.style.display = 'block';
+    let lastSparkle = 0;
+
+    document.addEventListener('mousemove', function(e) {
+      // tip at x=98 of 110px width, y=11 of 22px height
+      wandCursor.style.left = (e.clientX - 98) + 'px';
+      wandCursor.style.top  = (e.clientY - 11) + 'px';
+      if (!cursorOn) return;
+      const now = Date.now();
+      if (now - lastSparkle < 36) return;
+      lastSparkle = now;
+      spawnSparkle(e.clientX, e.clientY);
+    });
+
+    function spawnSparkle(x, y) {
+      const p = document.createElement('div');
+      p.className = 'sparkle-p';
+      const sz = 1.8 + Math.random() * 3.5;
+      const hue = 40 + Math.random() * 25;
+      const dx = (Math.random()-0.5)*22 + 'px';
+      const dy = (Math.random()-0.5)*22 + 'px';
+      p.style.cssText = `left:${x-sz/2}px;top:${y-sz/2}px;width:${sz}px;height:${sz}px;
+        background:hsl(${hue},90%,72%);--dx:${dx};--dy:${dy};
+        box-shadow:0 0 ${sz*2.5}px hsl(${hue},80%,60%);`;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 720);
+    }
+
+    /* ════ CANVAS RESIZE ════ */
+    function resizeCanvases() {
+      wCanvas.width  = fpCanvas.width  = window.innerWidth;
+      wCanvas.height = fpCanvas.height = window.innerHeight;
+    }
+    resizeCanvases();
+    window.addEventListener('resize', resizeCanvases);
+
+    const W = () => window.innerWidth;
+    const H = () => window.innerHeight;
+    function ease(t) { return t<0.5 ? 2*t*t : -1+(4-2*t)*t; }
+
+    /* ════ WAND PATH (elegant wide arc) ════ */
+    function getPath(p) {
+      const t  = ease(Math.min(p,1));
+      const sx=W()*0.86, sy=H()*0.80, ex=W()*0.50, ey=H()*0.44;
+      const cx=W()*0.70, cy=H()*0.18;
+      const x=(1-t)*(1-t)*sx+2*(1-t)*t*cx+t*t*ex;
+      const y=(1-t)*(1-t)*sy+2*(1-t)*t*cy+t*t*ey;
+      const dx=2*(1-t)*(cx-sx)+2*t*(ex-cx);
+      const dy=2*(1-t)*(cy-sy)+2*t*(ey-cy);
+      return {x, y, angle: Math.atan2(dy,dx)};
+    }
+
+    function placeWand(x, y, angle) {
+      const tw=240, th=32, tx=222/240*tw, ty=th/2;
+      const sx = x - tx*Math.cos(angle) + ty*Math.sin(angle);
+      const sy = y - tx*Math.sin(angle) - ty*Math.cos(angle);
+      wandSvg.style.left      = sx + 'px';
+      wandSvg.style.top       = sy + 'px';
+      wandSvg.style.transform = `rotate(${angle}rad)`;
+    }
+
+    let particles=[], inkTrail=[], wRafId=null;
+
+    function spawnParts(x, y, n, burst) {
+      for(let i=0;i<n;i++){
+        const a=Math.random()*Math.PI*2;
+        const s=burst?(3+Math.random()*8):(0.4+Math.random()*2);
+        const hue=38+Math.random()*28;
+        particles.push({
+          x,y, vx:Math.cos(a)*s, vy:Math.sin(a)*s,
+          life:1, decay:burst?(0.018+Math.random()*0.022):(0.025+Math.random()*0.025),
+          size:burst?(1.5+Math.random()*5):(0.8+Math.random()*2.2), hue
+        });
+      }
+    }
+
+    function drawWandFrame() {
+      ctx.clearRect(0,0,wCanvas.width,wCanvas.height);
+      // Gold ink trail
+      for(let i=1;i<inkTrail.length;i++){
+        const a=inkTrail[i], b=inkTrail[i-1];
+        ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(a.x,a.y);
+        ctx.strokeStyle=`rgba(210,168,48,${a.alpha*0.55})`;
+        ctx.lineWidth=1.8; ctx.lineCap='round'; ctx.stroke();
+      }
+      inkTrail.forEach(p=>p.alpha-=0.0012);
+      inkTrail=inkTrail.filter(p=>p.alpha>0);
+      // Particles
+      particles.forEach(p=>{
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+        ctx.fillStyle=`hsla(${p.hue},88%,70%,${p.life*0.82})`; ctx.fill();
+        // glow ring
+        if(p.size>2){ ctx.beginPath(); ctx.arc(p.x,p.y,p.size*2,0,Math.PI*2); ctx.strokeStyle=`hsla(${p.hue},80%,75%,${p.life*0.15})`; ctx.lineWidth=0.5; ctx.stroke(); }
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.042; p.vx*=0.97; p.life-=p.decay;
+      });
+      particles=particles.filter(p=>p.life>0);
+    }
+
+    function startWandRaf(){
+      function loop(){ drawWandFrame(); wRafId=requestAnimationFrame(loop); }
+      loop();
+    }
+    function stopWandRaf(){ if(wRafId){cancelAnimationFrame(wRafId);wRafId=null;} }
+
+    /* ════ OPEN BUTTON ════ */
+    openBtn.addEventListener('click', function(){
+      solemnly.classList.add('hidden');
+      cursorOn=false; wandCursor.style.display='none';
+      wandOvl.classList.add('active'); wandSvg.style.display='block';
+      startWandRaf();
+
+      let t0=null, wx=W()*0.86, wy=H()*0.80;
+
+      /* Phase 1: move wand */
+      function moveWand(ts){
+        if(!t0) t0=ts;
+        const prog=Math.min((ts-t0)/2000,1);
+        const {x,y,angle}=getPath(prog);
+        wx=x; wy=y;
+        placeWand(x,y,angle);
+        const tg=document.getElementById('wa-tip-glow');
+        if(tg) tg.style.opacity = 0.25+Math.sin(ts*0.012)*0.28;
+        spawnParts(x,y,2,false);
+        inkTrail.push({x,y,alpha:0.85});
+        if(prog<1) requestAnimationFrame(moveWand); else castSpell();
+      }
+      requestAnimationFrame(moveWand);
+
+      /* Phase 2: Lumos! */
+      function castSpell(){
+        spawnParts(wx,wy,70,true);
+        const tg=document.getElementById('wa-tip-glow');
+        if(tg){tg.style.opacity='1'; setTimeout(()=>tg.style.opacity='0.12',500);}
+        const SPELL='Lumos  ✦';
+        spellTxt.style.opacity='1'; spellTxt.textContent='';
+        let ci=0;
+        const iv=setInterval(()=>{
+          spellTxt.textContent+=SPELL[ci++];
+          spawnParts(wx,wy,8,true);
+          if(ci>=SPELL.length){clearInterval(iv); setTimeout(sweepWand,500);}
+        },90);
+      }
+
+      /* Phase 3: sweep across */
+      function sweepWand(){
+        let st2=null;
+        const fx=wx,fy=wy,tx2=W()*0.10,ty2=H()*0.45;
+        function sweep(ts){
+          if(!st2) st2=ts;
+          const t=ease(Math.min((ts-st2)/1400,1));
+          const ccx=W()*0.50,ccy=H()*0.22;
+          const x=(1-t)*(1-t)*fx+2*(1-t)*t*ccx+t*t*tx2;
+          const y=(1-t)*(1-t)*fy+2*(1-t)*t*ccy+t*t*ty2;
+          wx=x; wy=y;
+          const ang=Math.atan2(ty2-fy,tx2-fx)*0.3+Math.atan2(ccy-fy,ccx-fx)*0.7*(1-t);
+          placeWand(x,y,ang);
+          spawnParts(x,y,5,false);
+          inkTrail.push({x,y,alpha:0.8});
+          if(Math.random()>0.55) spawnParts(x+(Math.random()-0.5)*W()*0.3,y+(Math.random()-0.5)*H()*0.15,2,true);
+          if(t<1) requestAnimationFrame(sweep); else revealGallery();
+        }
+        requestAnimationFrame(sweep);
+      }
+
+      /* Phase 4: reveal */
+      function revealGallery(){
+        flash.style.transition='opacity 0.3s ease';
+        flash.style.background='radial-gradient(ellipse at center,rgba(228,205,130,0.20) 0%,transparent 70%)';
+        flash.style.opacity='0.85';
+        for(let i=0;i<110;i++) spawnParts(W()*0.15+Math.random()*W()*0.7, H()*0.25+Math.random()*H()*0.5, 1, true);
+        setTimeout(()=>{flash.style.transition='opacity 1.4s ease';flash.style.opacity='0';},380);
+        setTimeout(()=>{
+          wandSvg.style.transition='opacity 0.7s'; wandSvg.style.opacity='0';
+          spellTxt.style.transition='opacity 0.9s'; spellTxt.style.opacity='0';
+        },700);
+        setTimeout(()=>{
+          wandOvl.classList.remove('active');
+          stopWandRaf();
+          ctx.clearRect(0,0,wCanvas.width,wCanvas.height);
+          document.body.classList.remove('gallery-locked');
+          document.querySelectorAll('.fade-in').forEach(el=>el.classList.add('visible'));
+          doneBtn.classList.add('visible');
+          // Start footprints
+          startFootprints();
+        },1600);
+      }
+    });
+
+    /* ════ DONE / MISCHIEF MANAGED ════ */
+    doneBtn.addEventListener('click', function(){
+      window.location.href = 'gallery.html';
+    });
+
+    /* ════ FOOTPRINTS ════ */
+    function startFootprints() {
+      fpCanvas.classList.add('visible');
+      const W2=()=>fpCanvas.width, H2=()=>fpCanvas.height;
+
+      function newWalker(){
+        return {
+          x: (10+Math.random()*80)/100, // normalised
+          y: 1.05,
+          angle: -Math.PI/2 + (Math.random()-0.5)*0.55,
+          speed: 0.28 + Math.random()*0.22,
+          step: Math.floor(Math.random()*30),
+          isLeft: Math.random()>0.5,
+          prints: [],
+          _init: false,
+        };
+      }
+
+      const walkers = [];
+      for(let i=0;i<4;i++) walkers.push(newWalker());
+
+      function drawPaw(x, y, angle, isLeft, alpha){
+        fpCtx.save();
+        fpCtx.globalAlpha = alpha * 0.45;
+        fpCtx.translate(x, y);
+        fpCtx.rotate(angle + (isLeft ? -0.22 : 0.22));
+        fpCtx.strokeStyle = '#a8b8c8';
+        fpCtx.lineWidth = 0.7;
+        const s = isLeft ? -1 : 1;
+        // Main pad
+        fpCtx.beginPath();
+        fpCtx.ellipse(s*3, 8, 3.8, 5.5, 0, 0, Math.PI*2);
+        fpCtx.stroke();
+        // Toe pad
+        fpCtx.beginPath();
+        fpCtx.ellipse(s*2, -1, 3.8, 3, 0.18, 0, Math.PI*2);
+        fpCtx.stroke();
+        // Three toes
+        [-3.2, 0, 3.2].forEach((tx,i)=>{
+          fpCtx.beginPath();
+          fpCtx.ellipse(s+tx, -7.5-i*0.3, 1.5, 2.2, 0, 0, Math.PI*2);
+          fpCtx.stroke();
+        });
+        fpCtx.restore();
+      }
+
+      let fpRafId;
+      function fpTick(){
+        fpCtx.clearRect(0,0,fpCanvas.width,fpCanvas.height);
+        walkers.forEach((w,wi)=>{
+          if(!w._init){
+            w.x = w.x * fpCanvas.width;
+            w.y = fpCanvas.height * 1.05;
+            w._init = true;
+          }
+          w.step++;
+          if(w.step % 22 === 0){
+            w.prints.push({x:w.x,y:w.y,angle:w.angle,isLeft:w.isLeft,alpha:0});
+            w.isLeft = !w.isLeft;
+            w.angle += (Math.random()-0.5)*0.28;
+          }
+          w.x += Math.cos(w.angle)*w.speed;
+          w.y += Math.sin(w.angle)*w.speed;
+          w.prints.forEach(p=>{ if(p.alpha<1) p.alpha=Math.min(1,p.alpha+0.04); });
+          w.prints.forEach(p=>drawPaw(p.x,p.y,p.angle,p.isLeft,p.alpha));
+          if(w.prints.length>18) w.prints.shift();
+          if(w.y < -60){
+            walkers.splice(wi,1);
+            walkers.push(newWalker());
+          }
+        });
+        fpRafId = requestAnimationFrame(fpTick);
+      }
+      fpTick();
+    }
+
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valencia Tjandra — Blog</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+
+    /* ── BLOG PAGE ORNAMENTS ── */
+
+    body::before {
+      content: '✦';
+      position: fixed; top: 80px; left: 24px;
+      font-size: 0.5rem; color: #a8b8c8; opacity: 0.1;
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: '✦';
+      position: fixed; bottom: 32px; right: 24px;
+      font-size: 0.5rem; color: #a8b8c8; opacity: 0.1;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Cards container ── */
+    .blog-cards-main {
+      max-width: 860px; margin: 0 auto;
+      padding: 0 40px 80px;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+
+    /* ── Base HP card ── */
+    .hp-card {
+      display: flex; text-decoration: none; overflow: hidden;
+      position: relative; border: 1px solid #1a1a22;
+      background: #0e0e14;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Left accent stripe per house */
+    .hp-card::after {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    }
+    .hp-card.ravenclaw::after  { background: linear-gradient(to bottom, #6396c5, #1e3557); }
+    .hp-card.slytherin::after  { background: linear-gradient(to bottom, #4aad87, #054d03); }
+    .hp-card.gryffindor::after { background: linear-gradient(to bottom, #c46969, #810e0e); }
+    .hp-card.hufflepuff::after { background: linear-gradient(to bottom, #c8a860, #6a5418); }
+
+    /* Decorative corner rune — top right of each card */
+    .hp-card::before {
+      content: '✦';
+      position: absolute; top: 10px; right: 14px;
+      font-size: 0.45rem; opacity: 0.12;
+      pointer-events: none; z-index: 1;
+    }
+    .hp-card.ravenclaw::before  { color: #6396c5; }
+    .hp-card.slytherin::before  { color: #4aad87; }
+    .hp-card.gryffindor::before { color: #c46969; }
+    .hp-card.hufflepuff::before { color: #c8a860; }
+
+    /* Hover: lift + house glow */
+    .hp-card:hover { transform: translateY(-4px); }
+    .hp-card.ravenclaw:hover  { box-shadow: 0 8px 40px #4574ca28, 0 0 0 1px #4574ca38; }
+    .hp-card.slytherin:hover  { box-shadow: 0 8px 40px #2a7a5a28, 0 0 0 1px #2a7a5a38; }
+    .hp-card.gryffindor:hover { box-shadow: 0 8px 40px #9e303028, 0 0 0 1px #9e303038; }
+    .hp-card.hufflepuff:hover { box-shadow: 0 8px 40px #a0803028, 0 0 0 1px #a0803038; }
+
+    /* ── Image ── */
+    .hp-card-img { position: relative; flex-shrink: 0; width: 220px; overflow: hidden; }
+    .hp-card-img img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: brightness(0.6) saturate(0.5);
+      transition: filter 0.4s, transform 0.5s;
+    }
+    .hp-card:hover .hp-card-img img { filter: brightness(0.85) saturate(0.75); transform: scale(1.06); }
+
+    /* House badge */
+    .hp-house-tag {
+      position: absolute; top: 12px; left: 12px;
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 12px;
+      font-family: 'Cinzel', serif; font-size: 0.56rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      border: 1px solid; backdrop-filter: blur(4px);
+    }
+    .hp-card.ravenclaw  .hp-house-tag { background: #1e355788; border-color: #6396c550; color: #a8c8e8; }
+    .hp-card.slytherin  .hp-house-tag { background: #054d0388; border-color: #4aad8750; color: #8edbb8; }
+    .hp-card.gryffindor .hp-house-tag { background: #81111188; border-color: #c4696950; color: #f0a0a0; }
+    .hp-card.hufflepuff .hp-house-tag { background: #6a541888; border-color: #c8a86050; color: #e8d898; }
+
+    /* Crest */
+    .hp-crest {
+      position: absolute; bottom: 12px; right: 12px;
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; border: 1px solid;
+    }
+    .hp-card.ravenclaw  .hp-crest { background: #0f1a2e; border-color: #6396c540; }
+    .hp-card.slytherin  .hp-crest { background: #0a1a0f; border-color: #4aad8740; }
+    .hp-card.gryffindor .hp-crest { background: #1f0a0a; border-color: #c4696940; }
+    .hp-card.hufflepuff .hp-crest { background: #1a1400; border-color: #c8a86040; }
+
+    /* ── Card body ── */
+    .hp-card-body {
+      padding: 26px 30px; display: flex;
+      flex-direction: column; justify-content: center; gap: 10px; flex: 1;
+    }
+    .hp-card-meta { display: flex; gap: 8px; align-items: center; }
+    .hp-card-meta time, .hp-card-meta span {
+      color: var(--text-faint); font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: 1px;
+    }
+    .hp-card-body h2 {
+      font-family: 'Cinzel', serif; font-size: 0.96rem; font-weight: 600;
+      color: #d0ccc4; line-height: 1.55; margin: 0; transition: color 0.25s;
+    }
+    .hp-card.ravenclaw:hover  .hp-card-body h2 { color: #7aadde; }
+    .hp-card.slytherin:hover  .hp-card-body h2 { color: #4aad87; }
+    .hp-card.gryffindor:hover .hp-card-body h2 { color: #f08e8e; }
+    .hp-card.hufflepuff:hover .hp-card-body h2 { color: #e8d080; }
+    .hp-card-body p { font-size: 0.82rem; color: #50586a; line-height: 1.7; margin: 0; }
+    .hp-card-read {
+      font-family: 'Cinzel', serif; font-size: 0.58rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      margin-top: 4px; transition: opacity 0.2s;
+    }
+    .hp-card:hover .hp-card-read { opacity: 0.6; }
+
+    @media (max-width: 600px) {
+      .hp-card { flex-direction: column; }
+      .hp-card-img { width: 100%; height: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <span class="nav-logo">VALENCIA.</span>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <p class="eyebrow fade-in">Writings &amp; Reflections</p>
+    <h1 class="fade-in">My <span>Blog</span></h1>
+    <p class="fade-in">Just small reflections on life, hobbies, and the things I learn as I go.</p>
+  </header>
+
+  <main class="blog-cards-main">
+
+    <a href="artikel1.html" class="hp-card ravenclaw fade-in">
+      <div class="hp-card-img">
+        <img src="images/Campus.jpeg" alt="Campus Life">
+        <span class="hp-house-tag">🦅 Ravenclaw</span>
+        <div class="hp-crest">🦅</div>
+      </div>
+      <div class="hp-card-body">
+        <div class="hp-card-meta">
+          <time>17 January 2026</time><span>· 5 min read</span>
+        </div>
+        <h2>An Education Conducted in Good Company</h2>
+        <p>Beyond lectures and deadlines, companionship quietly shapes what those years ultimately become.</p>
+        <span class="hp-card-read" style="color:#6396c5;">Read article →</span>
+      </div>
+    </a>
+
+    <a href="artikel2.html" class="hp-card slytherin fade-in">
+      <div class="hp-card-img">
+        <img src="images/Fotografi.jpeg" alt="Photography">
+        <span class="hp-house-tag">🐍 Slytherin</span>
+        <div class="hp-crest">🐍</div>
+      </div>
+      <div class="hp-card-body">
+        <div class="hp-card-meta">
+          <time>18 February 2026</time><span>· 7 min read</span>
+        </div>
+        <h2>Small Acts of Preservation</h2>
+        <p>Not every photograph seeks attention, as some exist simply to keep a fleeting moment from disappearing.</p>
+        <span class="hp-card-read" style="color:#4aad87;">Read article →</span>
+      </div>
+    </a>
+
+    <a href="artikel3.html" class="hp-card gryffindor fade-in">
+      <div class="hp-card-img">
+        <img src="images/lego.jpeg" alt="Lego & Puzzle">
+        <span class="hp-house-tag">🦁 Gryffindor</span>
+        <div class="hp-crest">🦁</div>
+      </div>
+      <div class="hp-card-body">
+        <div class="hp-card-meta">
+          <time>15 March 2026</time><span>· 6 min read</span>
+        </div>
+        <h2>On the Quiet Intelligence of Small Pieces</h2>
+        <p>In a world of constant noise and unfinished demands, there is a particular calm in tasks that ask only for patience and a steady mind.</p>
+        <span class="hp-card-read" style="color:#c46969;">Read article →</span>
+      </div>
+    </a>
+
+    <a href="artikel4.html" class="hp-card hufflepuff fade-in">
+      <div class="hp-card-img">
+        <img src="images/Music.jpeg" alt="Music">
+        <span class="hp-house-tag">🦡 Hufflepuff</span>
+        <div class="hp-crest">🦡</div>
+      </div>
+      <div class="hp-card-body">
+        <div class="hp-card-meta">
+          <time>11 April 2026</time><span>· 5 min read</span>
+        </div>
+        <h2>Speaking a Language I Never Fully Learned</h2>
+        <p>Music does not require mastery to be meaningful. Even uncertain notes can carry something words are unable to express.</p>
+        <span class="hp-card-read" style="color:#c8a860;">Read article →</span>
+      </div>
+    </a>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Valencia Tjandra — ❤</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

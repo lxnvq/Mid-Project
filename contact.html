@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valencia Tjandra — Contact</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+
+    .contact-watermark {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 6rem; font-weight: 600;
+      color: #a8b8c8; opacity: 0.018;
+      letter-spacing: 10px; pointer-events: none;
+      user-select: none; z-index: 0; white-space: nowrap;
+    }
+
+    .contact-aside-header {
+      display: flex; align-items: center; margin-bottom: 28px;
+    }
+    .contact-aside-header::before, .contact-aside-header::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, #a8b8c828);
+    }
+    .contact-aside-header::after { background: linear-gradient(to left, transparent, #a8b8c828); }
+    .contact-aside-header span {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.5rem; letter-spacing: 5px; color: #a8b8c8;
+      opacity: 0.45; padding: 0 14px; text-transform: uppercase; white-space: nowrap;
+    }
+
+    .form-heading-rule {
+      display: flex; align-items: center; margin-bottom: 28px;
+    }
+    .form-heading-rule::before, .form-heading-rule::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, #a8b8c828);
+    }
+    .form-heading-rule::after { background: linear-gradient(to left, transparent, #a8b8c828); }
+    .form-heading-rule span {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.5rem; letter-spacing: 5px; color: #a8b8c8;
+      opacity: 0.45; padding: 0 14px; text-transform: uppercase;
+    }
+
+    .contact-icon { transition: border-color 0.25s, box-shadow 0.25s, color 0.25s; }
+    .contact-item:hover .contact-icon {
+      border-color: #a8b8c840; box-shadow: 0 0 12px #a8b8c812; color: #c8d8e8;
+    }
+    .contact-item + .contact-item { border-top: 1px solid #a8b8c80a; padding-top: 16px; }
+
+    .availability-box { position: relative; overflow: hidden; }
+    .availability-box::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 16px; height: 16px;
+      border-top: 1px solid #a8b8c828; border-left: 1px solid #a8b8c828;
+    }
+    .availability-box::after {
+      content: ''; position: absolute; bottom: 0; right: 0;
+      width: 16px; height: 16px;
+      border-bottom: 1px solid #a8b8c828; border-right: 1px solid #a8b8c828;
+    }
+    .dot-green {
+      box-shadow: 0 0 0 0 rgba(78,120,96,0.4);
+      animation: pulse 2.5s infinite, dotAura 2.5s infinite;
+    }
+    @keyframes dotAura {
+      0%   { box-shadow: 0 0 0 0 rgba(78,120,96,0.35); }
+      70%  { box-shadow: 0 0 0 7px rgba(78,120,96,0); }
+      100% { box-shadow: 0 0 0 0 rgba(78,120,96,0); }
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-left: 2px solid #6e7e90; padding-left: 14px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      clip-path: polygon(6px 0%,100% 0%,100% calc(100% - 6px),calc(100% - 6px) 100%,0% 100%,0% 6px);
+    }
+
+    .map-box { position: relative; }
+    .map-corner {
+      position: absolute; width: 18px; height: 18px;
+      border-color: #a8b8c828; border-style: solid; pointer-events: none; z-index: 2;
+    }
+    .map-corner.tl { top:0;left:0;border-width:1px 0 0 1px; }
+    .map-corner.tr { top:0;right:0;border-width:1px 1px 0 0; }
+    .map-corner.bl { bottom:0;left:0;border-width:0 0 1px 1px; }
+    .map-corner.br { bottom:0;right:0;border-width:0 1px 1px 0; }
+
+    .contact-main, .page-header, .navbar, .site-footer, .map-section { position: relative; z-index: 2; }
+
+    /* ════════════════════════════════════════
+       HEDWIG SCENE
+       ════════════════════════════════════════ */
+    #hedwig-scene {
+      display: none; position: fixed; inset: 0;
+      z-index: 9000; flex-direction: column;
+      align-items: center; justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%,   #0d1020 0%,  #07080f 55%, #04050b 100%);
+    }
+    #hedwig-scene.show { display: flex; }
+
+    /* Star canvas sits behind everything */
+    #hw-star-canvas {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    }
+
+    /* Full moon */
+    .hw-moon {
+      position: absolute; top: 9%; left: 50%;
+      transform: translateX(-50%);
+      width: 110px; height: 110px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%,
+        #f8f6ee 0%, #ede8d4 30%, #d4ccaa 62%, #b8b090 100%);
+      box-shadow:
+        0 0 38px 12px rgba(230,218,168,0.13),
+        0 0 90px 32px rgba(200,188,130,0.07),
+        inset -8px -6px 18px rgba(0,0,0,0.22);
+      opacity: 0;
+      animation: hwMoonAppear 1.4s ease 0.2s forwards;
+      z-index: 1;
+    }
+    /* Subtle crater marks on moon */
+    .hw-moon::before {
+      content: '';
+      position: absolute; width: 18px; height: 18px;
+      border-radius: 50%; top: 28%; left: 20%;
+      background: rgba(0,0,0,0.06);
+      box-shadow: 28px 20px 0 8px rgba(0,0,0,0.04),
+                  -8px 30px 0 5px rgba(0,0,0,0.03);
+    }
+    @keyframes hwMoonAppear { to { opacity: 1; } }
+
+    /* Moonbeam shaft */
+    .hw-moonbeam {
+      position: absolute; top: 19%; left: 50%;
+      transform: translateX(-50%);
+      width: 60px; height: 60vh;
+      background: linear-gradient(to bottom,
+        rgba(230,220,170,0.06) 0%,
+        rgba(200,190,140,0.02) 60%,
+        transparent 100%);
+      pointer-events: none; z-index: 1; opacity: 0;
+      animation: hwMoonAppear 2s ease 0.8s forwards;
+    }
+
+    /* ── Hedwig flies in from left ── */
+    #hedwig-owl {
+      position: absolute;
+      left: -320px; top: 22%;
+      z-index: 3;
+      animation: hedwigFly 5.2s cubic-bezier(0.25,0,0.15,1) forwards;
+      filter: drop-shadow(0 8px 32px rgba(120,145,200,0.18));
+    }
+    @keyframes hedwigFly {
+      /* Enter from left, glide to centre */
+      0%   { left:-320px; top:24%; transform:rotate(-4deg) scaleX(1); }
+      22%  { left:50%;    top:19%; transform:translateX(-50%) rotate(-1deg) scaleX(1); }
+      /* Hover briefly, wings slow */
+      36%  { left:50%;    top:19%; transform:translateX(-50%) rotate(0deg) scaleX(1); }
+      /* Dip down to release mail */
+      46%  { left:50%;    top:29%; transform:translateX(-50%) rotate(4deg) scaleX(1); }
+      /* Pull back up after drop */
+      55%  { left:50%;    top:20%; transform:translateX(-50%) rotate(-2deg) scaleX(1); }
+      60%  { left:54%;    top:19%; transform:translateX(-50%) rotate(-1deg) scaleX(1); }
+      /* Bank and glide off right */
+      100% { left:120%;   top:14%; transform:rotate(6deg) scaleX(1); }
+    }
+
+    /* Wing flap — elegant, slower during glide, faster during dip */
+    .hw-wing-l {
+      transform-origin: 78% 55%;
+      animation: hwWingL 0.38s ease-in-out infinite alternate;
+    }
+    .hw-wing-r {
+      transform-origin: 22% 55%;
+      animation: hwWingR 0.38s ease-in-out infinite alternate;
+    }
+    @keyframes hwWingL {
+      from { transform: rotate(-14deg) scaleY(1); }
+      to   { transform: rotate(32deg)  scaleY(0.70); }
+    }
+    @keyframes hwWingR {
+      from { transform: rotate(14deg)  scaleY(1); }
+      to   { transform: rotate(-32deg) scaleY(0.70); }
+    }
+
+    /* Body subtle bob synced to wing */
+    .hw-body {
+      animation: hwBob 0.38s ease-in-out infinite alternate;
+      transform-origin: 50% 40%;
+    }
+    @keyframes hwBob {
+      from { transform: translateY(0px)   rotate(0deg); }
+      to   { transform: translateY(-4px)  rotate(0.6deg); }
+    }
+
+    /* Blink animation */
+    .hw-eyelid-l, .hw-eyelid-r {
+      transform-origin: 50% 0%;
+      opacity: 0;
+      animation: hwBlink 4s ease-in-out 1.5s infinite;
+    }
+    @keyframes hwBlink {
+      0%,92%,100% { opacity:0; transform:scaleY(0); }
+      94%,98%     { opacity:1; transform:scaleY(1); }
+    }
+
+    /* ── Letter drop ── */
+    #hedwig-letter {
+      position: absolute;
+      /* starts hidden at owl foot position */
+      top: 36%; left: 50%;
+      transform: translateX(-50%) rotate(-4deg);
+      opacity: 0;
+      z-index: 2;
+      filter: drop-shadow(0 10px 28px rgba(0,0,0,0.80));
+      animation: hwLetterDrop 5.2s cubic-bezier(0.25,0,0.15,1) forwards;
+    }
+    @keyframes hwLetterDrop {
+      /* Hidden while owl carries it */
+      0%,40%  { opacity:0;   top:34%;  transform:translateX(-50%) rotate(-4deg); }
+      /* Released during dip — tumbles slightly */
+      47%     { opacity:1;   top:38%;  transform:translateX(-50%) rotate(2deg); }
+      52%     { opacity:1;   top:46%;  transform:translateX(-50%) rotate(-3deg); }
+      58%     { opacity:1;   top:52%;  transform:translateX(-50%) rotate(1deg); }
+      /* Settles */
+      70%,100%{ opacity:1;   top:55%;  transform:translateX(-50%) rotate(0deg); }
+    }
+
+    /* letter gentle float after landing */
+    #hedwig-letter.landed {
+      animation: hwLetterFloat 2.8s ease-in-out infinite alternate;
+    }
+    @keyframes hwLetterFloat {
+      from { transform:translateX(-50%) translateY(0)   rotate(0deg); }
+      to   { transform:translateX(-50%) translateY(-5px) rotate(0.8deg); }
+    }
+
+    /* ── Envelope open seal glow on hover ── */
+    #hedwig-letter svg:hover { filter: drop-shadow(0 0 14px rgba(200,160,80,0.35)); }
+
+    /* Success text */
+    #hedwig-msg {
+      position: absolute; bottom: 14%; left: 50%;
+      transform: translateX(-50%);
+      text-align: center; opacity: 0;
+      transition: opacity 1.1s ease;
+      z-index: 4; white-space: nowrap;
+    }
+    #hedwig-msg.show { opacity: 1; }
+    #hedwig-msg p { font-family: 'Cinzel', Georgia, serif; color: #c8d4e4; letter-spacing: 5px; margin-bottom: 10px; }
+    #hedwig-msg .msg-title { font-size: 1.15rem; }
+    #hedwig-msg .msg-sub   { font-size: 0.52rem; color: #a8b8c848; letter-spacing: 6px; }
+
+    /* Floating feathers */
+    .hw-feather {
+      position: absolute; pointer-events: none;
+      opacity: 0; animation: hwFeatherFall ease-out forwards;
+      transform-origin: 50% 10%; z-index: 2;
+    }
+    @keyframes hwFeatherFall {
+      0%   { opacity:0;   transform: rotate(0deg)       translateY(0)    translateX(0); }
+      10%  { opacity:0.75; }
+      85%  { opacity:0.4; }
+      100% { opacity:0;   transform: rotate(var(--fr))  translateY(95px)  translateX(var(--fx)); }
+    }
+
+    /* Sparkle particles when letter drops */
+    .hw-sparkle {
+      position: absolute; pointer-events: none; border-radius: 50%;
+      animation: hwSpark ease-out forwards; z-index: 3;
+    }
+    @keyframes hwSpark {
+      0%   { opacity:0.9; transform:scale(1)   translate(0,0); }
+      100% { opacity:0;   transform:scale(0.1) translate(var(--sx), var(--sy)); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="contact-watermark" aria-hidden="true">9¾</div>
+
+  <!-- ════ HEDWIG SCENE ════ -->
+  <div id="hedwig-scene" aria-live="polite">
+
+    <!-- Animated star canvas -->
+    <canvas id="hw-star-canvas"></canvas>
+
+    <!-- Full moon -->
+    <div class="hw-moon"></div>
+    <!-- Moonbeam -->
+    <div class="hw-moonbeam"></div>
+
+    <!-- ══════════════════════════════════════════
+         HEDWIG — cute, elegant, realistic snowy owl
+         280×230 viewBox
+         ══════════════════════════════════════════ -->
+    <div id="hedwig-owl">
+      <svg width="280" height="230" viewBox="0 0 280 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Body gradient — snowy white with subtle blue shadow -->
+          <radialGradient id="g-body" cx="48%" cy="35%" r="60%">
+            <stop offset="0%"   stop-color="#f7f9fd"/>
+            <stop offset="42%"  stop-color="#e2eaf6"/>
+            <stop offset="78%"  stop-color="#c8d6ea"/>
+            <stop offset="100%" stop-color="#aec0d6"/>
+          </radialGradient>
+          <!-- Head -->
+          <radialGradient id="g-head" cx="46%" cy="28%" r="58%">
+            <stop offset="0%"   stop-color="#f9fbfe"/>
+            <stop offset="50%"  stop-color="#deeaf8"/>
+            <stop offset="100%" stop-color="#baced0"/>
+          </radialGradient>
+          <!-- Wing left -->
+          <radialGradient id="g-wl" cx="70%" cy="42%" r="65%">
+            <stop offset="0%"   stop-color="#eef4fc"/>
+            <stop offset="45%"  stop-color="#ccdaee"/>
+            <stop offset="100%" stop-color="#98b0c8"/>
+          </radialGradient>
+          <!-- Wing right -->
+          <radialGradient id="g-wr" cx="30%" cy="42%" r="65%">
+            <stop offset="0%"   stop-color="#eef4fc"/>
+            <stop offset="45%"  stop-color="#ccdaee"/>
+            <stop offset="100%" stop-color="#98b0c8"/>
+          </radialGradient>
+          <!-- Eye iris — warm amber gold -->
+          <radialGradient id="g-eye" cx="35%" cy="30%" r="65%">
+            <stop offset="0%"   stop-color="#fff4b0"/>
+            <stop offset="30%"  stop-color="#e8c420"/>
+            <stop offset="65%"  stop-color="#c09000"/>
+            <stop offset="100%" stop-color="#7a5800"/>
+          </radialGradient>
+          <!-- Belly soft white -->
+          <radialGradient id="g-belly" cx="50%" cy="38%" r="52%">
+            <stop offset="0%"   stop-color="#ffffff"/>
+            <stop offset="70%"  stop-color="#f0f5fc"/>
+            <stop offset="100%" stop-color="#e2ecf8"/>
+          </radialGradient>
+          <!-- Envelope parchment -->
+          <linearGradient id="g-env" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#f5edda"/>
+            <stop offset="100%" stop-color="#e4d8bc"/>
+          </linearGradient>
+
+          <!-- Soft shadow under body -->
+          <filter id="f-body-shadow">
+            <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#060810" flood-opacity="0.55"/>
+          </filter>
+          <!-- Wing shadow -->
+          <filter id="f-wing">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#060810" flood-opacity="0.35"/>
+          </filter>
+          <!-- Eye glow -->
+          <filter id="f-eye">
+            <feGaussianBlur stdDeviation="0.7" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <!-- Soft feather blur -->
+          <filter id="f-soft">
+            <feGaussianBlur stdDeviation="0.4"/>
+          </filter>
+        </defs>
+
+        <!-- ═══════════════ LEFT WING ═══════════════ -->
+        <g class="hw-wing-l" filter="url(#f-wing)">
+          <!-- Primary flight feathers — long, elegant, pointed -->
+          <path d="M 136 112
+                   C 118 96, 88 76, 52 72
+                   C 38 71, 22 75, 16 84
+                   C 28 98, 62 106, 96 112 Z"
+                fill="url(#g-wl)" opacity="0.88"/>
+          <!-- Primary tips — darker, more defined -->
+          <path d="M 52 72 C 40 64, 22 66, 14 78 C 10 85, 14 96, 22 98 Z"
+                fill="#92acca" opacity="0.80"/>
+          <path d="M 38 68 C 26 58, 10 62, 8 76 Z" fill="#9ab4cc" opacity="0.65"/>
+          <path d="M 26 66 C 16 56, 4 62, 6 76 Z"  fill="#a0bacc" opacity="0.50"/>
+          <!-- Secondary coverts layer -->
+          <path d="M 136 120
+                   C 114 108, 82 92, 50 90
+                   C 38 90, 24 95, 22 104
+                   C 44 116, 78 120, 110 118 Z"
+                fill="#c2d4e8" opacity="0.65"/>
+          <!-- Tertiary feathers -->
+          <path d="M 134 128
+                   C 116 118, 90 106, 66 108
+                   C 56 110, 48 116, 54 122
+                   C 72 130, 104 130, 128 124 Z"
+                fill="#bacce0" opacity="0.50"/>
+          <!-- Fine barb lines — realistic feather detail -->
+          <line x1="70"  y1="82"  x2="58"  y2="110" stroke="#8aaac2" stroke-width="0.55" opacity="0.42"/>
+          <line x1="86"  y1="87"  x2="76"  y2="114" stroke="#8aaac2" stroke-width="0.55" opacity="0.40"/>
+          <line x1="102" y1="92"  x2="94"  y2="116" stroke="#8aaac2" stroke-width="0.50" opacity="0.38"/>
+          <line x1="54"  y1="78"  x2="42"  y2="104" stroke="#8aaac2" stroke-width="0.50" opacity="0.36"/>
+          <line x1="38"  y1="74"  x2="28"  y2="96"  stroke="#8aaac2" stroke-width="0.45" opacity="0.30"/>
+          <!-- Snowy owl barring — subtle dark flecks -->
+          <ellipse cx="62" cy="100" rx="7"   ry="2.8" fill="#6888a8" opacity="0.12" transform="rotate(-15,62,100)"/>
+          <ellipse cx="80" cy="105" rx="7"   ry="2.6" fill="#6888a8" opacity="0.10" transform="rotate(-12,80,105)"/>
+          <ellipse cx="46" cy="95"  rx="5.5" ry="2.2" fill="#6888a8" opacity="0.10" transform="rotate(-18,46,95)"/>
+          <ellipse cx="96" cy="108" rx="6"   ry="2.2" fill="#6888a8" opacity="0.09" transform="rotate(-10,96,108)"/>
+        </g>
+
+        <!-- ═══════════════ RIGHT WING ═══════════════ -->
+        <g class="hw-wing-r" filter="url(#f-wing)">
+          <path d="M 144 112
+                   C 162 96, 192 76, 228 72
+                   C 242 71, 258 75, 264 84
+                   C 252 98, 218 106, 184 112 Z"
+                fill="url(#g-wr)" opacity="0.92"/>
+          <!-- Primary tips -->
+          <path d="M 228 72 C 240 64, 258 66, 266 78 C 270 85, 266 96, 258 98 Z"
+                fill="#92acca" opacity="0.80"/>
+          <path d="M 242 68 C 254 58, 270 62, 272 76 Z" fill="#9ab4cc" opacity="0.65"/>
+          <path d="M 254 66 C 264 56, 276 62, 274 76 Z" fill="#a0bacc" opacity="0.50"/>
+          <!-- Secondary coverts -->
+          <path d="M 144 120
+                   C 166 108, 198 92, 230 90
+                   C 242 90, 256 95, 258 104
+                   C 236 116, 202 120, 170 118 Z"
+                fill="#c2d4e8" opacity="0.65"/>
+          <!-- Tertiary -->
+          <path d="M 146 128
+                   C 164 118, 190 106, 214 108
+                   C 224 110, 232 116, 226 122
+                   C 208 130, 176 130, 152 124 Z"
+                fill="#bacce0" opacity="0.50"/>
+          <!-- Barb lines -->
+          <line x1="210" y1="82"  x2="222" y2="110" stroke="#8aaac2" stroke-width="0.55" opacity="0.42"/>
+          <line x1="194" y1="87"  x2="204" y2="114" stroke="#8aaac2" stroke-width="0.55" opacity="0.40"/>
+          <line x1="178" y1="92"  x2="186" y2="116" stroke="#8aaac2" stroke-width="0.50" opacity="0.38"/>
+          <line x1="226" y1="78"  x2="238" y2="104" stroke="#8aaac2" stroke-width="0.50" opacity="0.36"/>
+          <line x1="242" y1="74"  x2="252" y2="96"  stroke="#8aaac2" stroke-width="0.45" opacity="0.30"/>
+          <!-- Barring -->
+          <ellipse cx="218" cy="100" rx="7"   ry="2.8" fill="#6888a8" opacity="0.12" transform="rotate(15,218,100)"/>
+          <ellipse cx="200" cy="105" rx="7"   ry="2.6" fill="#6888a8" opacity="0.10" transform="rotate(12,200,105)"/>
+          <ellipse cx="234" cy="95"  rx="5.5" ry="2.2" fill="#6888a8" opacity="0.10" transform="rotate(18,234,95)"/>
+          <ellipse cx="184" cy="108" rx="6"   ry="2.2" fill="#6888a8" opacity="0.09" transform="rotate(10,184,108)"/>
+        </g>
+
+        <!-- ═══════════════ BODY + HEAD ═══════════════ -->
+        <g class="hw-body">
+
+          <!-- Tail feathers — spreading fan -->
+          <path d="M 118 172 C 108 184, 104 198, 110 207 L 140 210 L 170 207 C 176 198, 172 184, 162 172 Z"
+                fill="#cad8ea" opacity="0.80"/>
+          <!-- Tail feather divisions -->
+          <line x1="125" y1="178" x2="124" y2="206" stroke="#9ab4c8" stroke-width="0.7" opacity="0.45"/>
+          <line x1="140" y1="176" x2="140" y2="208" stroke="#9ab4c8" stroke-width="0.7" opacity="0.45"/>
+          <line x1="155" y1="178" x2="156" y2="206" stroke="#9ab4c8" stroke-width="0.7" opacity="0.45"/>
+          <!-- Tail barring -->
+          <ellipse cx="130" cy="192" rx="4" ry="7" fill="#7090aa" opacity="0.10" transform="rotate(-3,130,192)"/>
+          <ellipse cx="150" cy="192" rx="4" ry="7" fill="#7090aa" opacity="0.10" transform="rotate(3,150,192)"/>
+
+          <!-- BODY — plump, round = cute -->
+          <ellipse cx="140" cy="138" rx="40" ry="46"
+                   fill="url(#g-body)" filter="url(#f-body-shadow)"/>
+
+          <!-- Belly — bright snowy white centre -->
+          <ellipse cx="140" cy="146" rx="22" ry="34" fill="url(#g-belly)" opacity="0.82"/>
+
+          <!-- Chest scallop feathers — cute, layered -->
+          <path d="M 122 116 Q 131 109, 140 116 Q 149 109, 158 116"
+                stroke="#ccdeed" stroke-width="0.9" fill="none" opacity="0.60"/>
+          <path d="M 120 126 Q 130 118, 140 126 Q 150 118, 160 126"
+                stroke="#ccdeed" stroke-width="0.9" fill="none" opacity="0.55"/>
+          <path d="M 122 136 Q 131 129, 140 136 Q 149 129, 158 136"
+                stroke="#ccdeed" stroke-width="0.8" fill="none" opacity="0.48"/>
+          <path d="M 124 146 Q 132 139, 140 146 Q 148 139, 156 146"
+                stroke="#ccdeed" stroke-width="0.7" fill="none" opacity="0.40"/>
+
+          <!-- Body spot markings — snowy owl realism -->
+          <ellipse cx="118" cy="128" rx="4.5" ry="6.5" fill="#6888a8" opacity="0.10" transform="rotate(-16,118,128)"/>
+          <ellipse cx="162" cy="128" rx="4.5" ry="6.5" fill="#6888a8" opacity="0.10" transform="rotate(16,162,128)"/>
+          <ellipse cx="116" cy="144" rx="4"   ry="5.5" fill="#6888a8" opacity="0.08" transform="rotate(-12,116,144)"/>
+          <ellipse cx="164" cy="144" rx="4"   ry="5.5" fill="#6888a8" opacity="0.08" transform="rotate(12,164,144)"/>
+
+          <!-- NECK ruff — fluffy -->
+          <ellipse cx="140" cy="100" rx="26" ry="18" fill="url(#g-body)"/>
+          <path d="M 116 96 C 124 84, 140 88, 140 88 C 140 88, 156 84, 164 96
+                   C 156 106, 140 102, 140 102 C 140 102, 124 106, 116 96 Z"
+                fill="#f0f6fc" opacity="0.60"/>
+          <!-- Ruff fine strokes -->
+          <path d="M 120 90 C 126 82, 134 86, 140 88" stroke="#dde9f8" stroke-width="0.6" fill="none" opacity="0.45"/>
+          <path d="M 160 90 C 154 82, 146 86, 140 88" stroke="#dde9f8" stroke-width="0.6" fill="none" opacity="0.45"/>
+
+          <!-- HEAD — round & big = cute -->
+          <ellipse cx="140" cy="70" rx="36" ry="34"
+                   fill="url(#g-head)" filter="url(#f-body-shadow)"/>
+
+          <!-- Facial disc — elegant oval ring, slightly heart-shaped -->
+          <path d="M 140 46 C 164 46, 174 56, 174 68 C 174 82, 162 90, 140 92
+                   C 118 90, 106 82, 106 68 C 106 56, 116 46, 140 46 Z"
+                fill="none" stroke="#b8cede" stroke-width="1.6" opacity="0.55"/>
+          <!-- Inner disc warmth -->
+          <ellipse cx="140" cy="70" rx="26" ry="24" fill="#f4f8fe" opacity="0.22"/>
+
+          <!-- Crown ear tufts — elegant, slightly raised -->
+          <path d="M 112 50 C 108 40, 113 30, 120 36 C 117 41, 113 46, 112 50 Z"
+                fill="#cad6ea" opacity="0.82"/>
+          <path d="M 168 50 C 172 40, 167 30, 160 36 C 163 41, 167 46, 168 50 Z"
+                fill="#cad6ea" opacity="0.82"/>
+          <!-- Crown centre -->
+          <path d="M 128 44 C 126 32, 133 24, 140 28 C 147 24, 154 32, 152 44"
+                fill="#c4d2e6" stroke="#b0c2d8" stroke-width="0.6" opacity="0.65"/>
+
+          <!-- Head markings — snowy owl speckle pattern -->
+          <ellipse cx="126" cy="54" rx="3.2" ry="5"   fill="#6080a0" opacity="0.13" transform="rotate(-10,126,54)"/>
+          <ellipse cx="154" cy="54" rx="3.2" ry="5"   fill="#6080a0" opacity="0.13" transform="rotate(10,154,54)"/>
+          <ellipse cx="138" cy="46" rx="2.8" ry="4.5" fill="#6080a0" opacity="0.11"/>
+          <ellipse cx="114" cy="65" rx="2.8" ry="4"   fill="#6080a0" opacity="0.10" transform="rotate(-18,114,65)"/>
+          <ellipse cx="166" cy="65" rx="2.8" ry="4"   fill="#6080a0" opacity="0.10" transform="rotate(18,166,65)"/>
+          <ellipse cx="122" cy="78" rx="2.5" ry="3.5" fill="#6080a0" opacity="0.09" transform="rotate(-8,122,78)"/>
+          <ellipse cx="158" cy="78" rx="2.5" ry="3.5" fill="#6080a0" opacity="0.09" transform="rotate(8,158,78)"/>
+
+          <!-- ═══ EYES — large, round, expressive ═══ -->
+          <!-- Socket depth -->
+          <circle cx="122" cy="68" r="13.5" fill="#10121e"/>
+          <circle cx="158" cy="68" r="13.5" fill="#10121e"/>
+          <!-- Iris — warm amber gold -->
+          <circle cx="122" cy="68" r="12" fill="url(#g-eye)" filter="url(#f-eye)"/>
+          <circle cx="158" cy="68" r="12" fill="url(#g-eye)" filter="url(#f-eye)"/>
+          <!-- Iris detail ring -->
+          <circle cx="122" cy="68" r="10" fill="none" stroke="#c09000" stroke-width="0.8" opacity="0.40"/>
+          <circle cx="158" cy="68" r="10" fill="none" stroke="#c09000" stroke-width="0.8" opacity="0.40"/>
+          <!-- Pupil — large for cute look -->
+          <circle cx="122" cy="68" r="7" fill="#08080e"/>
+          <circle cx="158" cy="68" r="7" fill="#08080e"/>
+          <!-- Eye rim — dark elegant border -->
+          <circle cx="122" cy="68" r="12.5" fill="none" stroke="#181a2e" stroke-width="1.8" opacity="0.65"/>
+          <circle cx="158" cy="68" r="12.5" fill="none" stroke="#181a2e" stroke-width="1.8" opacity="0.65"/>
+          <!-- Feather ring around eyes -->
+          <circle cx="122" cy="68" r="14.5" fill="none" stroke="#b8ccde" stroke-width="0.8" opacity="0.40"/>
+          <circle cx="158" cy="68" r="14.5" fill="none" stroke="#b8ccde" stroke-width="0.8" opacity="0.40"/>
+          <!-- Highlights — two per eye for cute sparkle -->
+          <circle cx="117" cy="63" r="3.2" fill="white" opacity="0.92"/>
+          <circle cx="153" cy="63" r="3.2" fill="white" opacity="0.92"/>
+          <circle cx="127" cy="73" r="1.4" fill="white" opacity="0.45"/>
+          <circle cx="163" cy="73" r="1.4" fill="white" opacity="0.45"/>
+          <!-- Tiny glint -->
+          <circle cx="118.5" cy="62" r="1.2" fill="white" opacity="0.60"/>
+          <circle cx="154.5" cy="62" r="1.2" fill="white" opacity="0.60"/>
+
+          <!-- Eyelids (blink) -->
+          <ellipse class="hw-eyelid-l" cx="122" cy="68" rx="12.5" ry="12"
+                   fill="#dde8f6" opacity="0.92"/>
+          <ellipse class="hw-eyelid-r" cx="158" cy="68" rx="12.5" ry="12"
+                   fill="#dde8f6" opacity="0.92"/>
+
+          <!-- BEAK — small, hooked, cute -->
+          <path d="M 132 77 C 134 82, 140 87, 148 84 C 150 80, 148 74, 142 74
+                   C 138 73, 133 73, 132 77 Z"
+                fill="#d4b85a" stroke="#b89840" stroke-width="0.5"/>
+          <!-- Beak highlight -->
+          <path d="M 134 77 C 135 81, 138 84, 142 83"
+                stroke="#e8d070" stroke-width="0.6" fill="none" opacity="0.55"/>
+          <!-- Cere (waxy skin above beak) -->
+          <ellipse cx="138" cy="75" rx="2.8" ry="2" fill="#b09040" opacity="0.50"/>
+
+          <!-- ═══ LEGS + FEET holding envelope ═══ -->
+          <!-- Left leg — feathered upper part -->
+          <path d="M 124 178 C 120 188, 116 198, 112 207"
+                stroke="#c8b060" stroke-width="3.0" stroke-linecap="round" fill="none"/>
+          <!-- Left leg feathers -->
+          <ellipse cx="120" cy="186" rx="6" ry="4" fill="#d4c07a" opacity="0.35" transform="rotate(-10,120,186)"/>
+          <!-- Left toes — spread for grip -->
+          <path d="M 112 207 C 102 214, 94 212, 92 205" stroke="#c0a450" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path d="M 112 207 C 109 216, 106 222, 104 220" stroke="#c0a450" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path d="M 112 207 C 113 217, 113 224, 111 225" stroke="#c0a450" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path d="M 112 207 C 122 212, 128 210, 128 203" stroke="#c0a450" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <!-- Right leg -->
+          <path d="M 156 178 C 160 188, 164 198, 168 207"
+                stroke="#c8b060" stroke-width="3.0" stroke-linecap="round" fill="none"/>
+          <ellipse cx="160" cy="186" rx="6" ry="4" fill="#d4c07a" opacity="0.35" transform="rotate(10,160,186)"/>
+          <!-- Right toes -->
+          <path d="M 168 207 C 178 214, 186 212, 188 205" stroke="#c0a450" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path d="M 168 207 C 171 216, 174 222, 176 220" stroke="#c0a450" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path d="M 168 207 C 167 217, 167 224, 169 225" stroke="#c0a450" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <path d="M 168 207 C 158 212, 152 210, 152 203" stroke="#c0a450" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+          <!-- ═══ ENVELOPE in talons ═══ -->
+          <!-- Envelope body — parchment warm -->
+          <rect x="92" y="200" width="96" height="68" rx="3"
+                fill="url(#g-env)" stroke="#c0aa80" stroke-width="1.2"/>
+          <!-- Envelope V-flap closed -->
+          <path d="M 92 200 L 140 236 L 188 200 Z"
+                fill="#e8d8b8" stroke="#c0aa80" stroke-width="0.8"/>
+          <!-- Bottom fold lines -->
+          <line x1="92"  y1="268" x2="140" y2="236" stroke="#c0aa80" stroke-width="0.8" opacity="0.55"/>
+          <line x1="188" y1="268" x2="140" y2="236" stroke="#c0aa80" stroke-width="0.8" opacity="0.55"/>
+          <!-- Letter lines on body -->
+          <line x1="106" y1="250" x2="174" y2="250" stroke="#c0aa80" stroke-width="0.8" opacity="0.35"/>
+          <line x1="106" y1="258" x2="168" y2="258" stroke="#c0aa80" stroke-width="0.8" opacity="0.28"/>
+          <!-- Wax seal — deep crimson -->
+          <circle cx="140" cy="269" r="13" fill="#7a1c1c"/>
+          <circle cx="140" cy="269" r="11.5" fill="#921e1e"/>
+          <!-- Seal embossed pattern — elegant star -->
+          <path d="M 140 258 L 142 264.5 L 149 264.5 L 143.5 268.5 L 145.5 275 L 140 271 L 134.5 275 L 136.5 268.5 L 131 264.5 L 138 264.5 Z"
+                fill="#f0e2cc" opacity="0.65"/>
+          <!-- V monogram -->
+          <text x="140" y="273" font-size="8" text-anchor="middle"
+                fill="#f5e8d0" font-family="Georgia,serif"
+                font-style="italic" letter-spacing="0">V</text>
+          <!-- Seal highlight -->
+          <circle cx="136" cy="265" r="2.8" fill="white" opacity="0.14"/>
+          <!-- Ribbon/string detail -->
+          <path d="M 128 200 C 132 214, 140 220, 148 200"
+                stroke="#c0aa80" stroke-width="0.7" fill="none" opacity="0.40"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Dropped letter — larger, more detail -->
+    <div id="hedwig-letter">
+      <svg width="100" height="74" viewBox="0 0 100 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g-env2" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#f5edda"/>
+            <stop offset="100%" stop-color="#e4d8bc"/>
+          </linearGradient>
+        </defs>
+        <!-- Envelope body -->
+        <rect x="1" y="1" width="98" height="72" rx="3"
+              fill="url(#g-env2)" stroke="#c0aa80" stroke-width="1.2"/>
+        <!-- V-flap -->
+        <path d="M 1 1 L 50 38 L 99 1 Z"
+              fill="#e8d8b8" stroke="#c0aa80" stroke-width="0.8"/>
+        <!-- Fold lines -->
+        <line x1="1"  y1="73" x2="50" y2="38" stroke="#c0aa80" stroke-width="0.8" opacity="0.55"/>
+        <line x1="99" y1="73" x2="50" y2="38" stroke="#c0aa80" stroke-width="0.8" opacity="0.55"/>
+        <!-- Letter lines -->
+        <line x1="14" y1="52" x2="86" y2="52" stroke="#c0aa80" stroke-width="0.8" opacity="0.35"/>
+        <line x1="14" y1="60" x2="78" y2="60" stroke="#c0aa80" stroke-width="0.8" opacity="0.28"/>
+        <!-- Wax seal -->
+        <circle cx="50" cy="73" r="13" fill="#7a1c1c"/>
+        <circle cx="50" cy="73" r="11.5" fill="#921e1e"/>
+        <path d="M 50 62 L 52 68.5 L 59 68.5 L 53.5 72.5 L 55.5 79 L 50 75 L 44.5 79 L 46.5 72.5 L 41 68.5 L 48 68.5 Z"
+              fill="#f0e2cc" opacity="0.65"/>
+        <text x="50" y="77" font-size="8" text-anchor="middle"
+              fill="#f5e8d0" font-family="Georgia,serif" font-style="italic">V</text>
+        <circle cx="46" cy="69" r="2.8" fill="white" opacity="0.14"/>
+      </svg>
+    </div>
+
+    <!-- Success message -->
+    <div id="hedwig-msg">
+      <p class="msg-title">Message Delivered.</p>
+      <p class="msg-sub">· · · Hedwig has carried your letter · · ·</p>
+    </div>
+  </div>
+  <!-- MAIN PAGE -->
+  <nav class="navbar">
+    <span class="nav-logo">VALENCIA.</span>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="blog.html">Blog</a>
+      <a href="contact.html" class="active">Contact</a>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <p class="eyebrow fade-in">Let's Connect</p>
+    <h1 class="fade-in">Get In <span>Touch</span></h1>
+    <p class="fade-in">Have a question, collaboration idea, or just want to say hello? I'd love to hear from you.</p>
+  </header>
+
+  <main class="contact-main">
+    <aside class="contact-aside fade-in">
+      <div class="contact-aside-header" aria-hidden="true"><span>· ✦ Details ✦ ·</span></div>
+      <div class="contact-items">
+        <div class="contact-item">
+          <div class="contact-icon">✉</div>
+          <div>
+            <p class="contact-item-label">Email</p>
+            <a href="/cdn-cgi/l/email-protection#6c1a0d0009020f050d18060d02081e0d5c5d2c0b010d0500420f0301"><span class="__cf_email__" data-cfemail="9fe9fef3faf1fcf6feebf5fef1fbedfeafaedff8f2fef6f3b1fcf0f2">[email&#160;protected]</span></a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <p class="contact-item-label">Location</p>
+            <p>Manado, North Sulawesi<br>Indonesia</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">✆</div>
+          <div>
+            <p class="contact-item-label">WhatsApp</p>
+            <a href="https://wa.me/085324246699">085324246699</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💻</div>
+          <div>
+            <p class="contact-item-label">GitHub</p>
+            <a href="https://github.com/lxnvq">github.com/lxnvq</a>
+          </div>
+        </div>
+      </div>
+      <div class="availability-box">
+        <div class="availability-indicator">
+          <span class="dot-green"></span>
+          <p class="avail-label">Available</p>
+        </div>
+        <p>Open to freelance projects, creative collaborations, and internship opportunities.</p>
+      </div>
+    </aside>
+
+    <section class="contact-form-section fade-in">
+      <div class="form-heading-rule" aria-hidden="true"><span>· ✦ Message ✦ ·</span></div>
+      <div class="form-success" id="formSuccess" style="display:none"></div>
+      <form class="contact-form" id="contactForm" action="mailto:valenciatjandra01@gmail.com" method="post" enctype="text/plain" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nama">Full Name *</label>
+            <input type="text" id="nama" name="nama" placeholder="John Doe">
+            <span class="error-msg" id="namaError">Name must be at least 2 characters.</span>
+          </div>
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" placeholder="john@gmail.com">
+            <span class="error-msg" id="emailError">Please enter a valid email address.</span>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label for="subjek">Subject *</label>
+          <input type="text" id="subjek" name="subjek" placeholder="Web project collaboration...">
+          <span class="error-msg" id="subjekError">Subject must be at least 3 characters.</span>
+        </div>
+        <div class="form-group full">
+          <label for="kategori">Category</label>
+          <select id="kategori" name="kategori">
+            <option value="">Select a Category...</option>
+            <option value="kolaborasi">Project Collaboration</option>
+            <option value="freelance">Freelance Work</option>
+            <option value="magang">Internship Opportunity</option>
+            <option value="sapa">Just Saying Hello</option>
+            <option value="lain">Other</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="pesan">Message *</label>
+          <textarea id="pesan" name="pesan" rows="6" placeholder="Write your message here..."></textarea>
+          <span class="error-msg" id="pesanError">Message must be at least 10 characters.</span>
+        </div>
+        <div class="form-actions">
+          <input type="submit" class="btn-submit" value="Send →">
+          <input type="reset" class="btn-reset" value="Reset">
+        </div>
+        <p class="form-note">* This field is required. I'll get back to you within 1–2 business days.</p>
+      </form>
+    </section>
+  </main>
+
+  <section class="map-section fade-in">
+    <div class="map-box">
+      <div class="map-corner tl"></div><div class="map-corner tr"></div>
+      <div class="map-corner bl"></div><div class="map-corner br"></div>
+      <div class="map-header"><span>📌</span><p>My Location</p></div>
+      <div class="map-body">
+        <div>
+          <p class="map-emoji">🗺</p>
+          <p class="map-loc">Manado, North Sulawesi — Indonesia</p>
+          <p class="map-coords">1.4748° N, 124.8421° E</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer"><p>© 2026 Valencia Tjandra — ❤</p></footer>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="main.js"></script>
+  <script>
+  (function(){
+    const form  = document.getElementById('contactForm');
+    const scene = document.getElementById('hedwig-scene');
+    const msg   = document.getElementById('hedwig-msg');
+    const letter = document.getElementById('hedwig-letter');
+
+    /* ── Star canvas ── */
+    const starCanvas = document.getElementById('hw-star-canvas');
+    const sCtx = starCanvas.getContext('2d');
+    function resizeStarCanvas(){
+      starCanvas.width  = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+    }
+    resizeStarCanvas();
+    window.addEventListener('resize', resizeStarCanvas);
+
+    const stars = [];
+    for(let i=0;i<180;i++){
+      stars.push({
+        x: Math.random(), y: Math.random(),
+        r: 0.3+Math.random()*1.4,
+        alpha: 0.1+Math.random()*0.7,
+        flicker: 0.5+Math.random()*4,
+        phase: Math.random()*Math.PI*2
+      });
+    }
+    let starRaf;
+    function drawStars(t){
+      sCtx.clearRect(0,0,starCanvas.width,starCanvas.height);
+      stars.forEach(s=>{
+        const a = s.alpha*(0.65+0.35*Math.sin(t*0.001*s.flicker+s.phase));
+        sCtx.beginPath();
+        sCtx.arc(s.x*starCanvas.width, s.y*starCanvas.height, s.r, 0, Math.PI*2);
+        sCtx.fillStyle=`rgba(200,215,240,${a})`;
+        sCtx.fill();
+      });
+      starRaf = requestAnimationFrame(drawStars);
+    }
+
+    /* ── Letter sparkles at moment of drop ── */
+    function spawnLetterSparkles(){
+      const cx = window.innerWidth/2;
+      const cy = window.innerHeight*0.52;
+      const cols=['#f0e8c0','#e8d080','#f8f4e0','#c8d8f0','#e0c860'];
+      for(let i=0;i<22;i++){
+        const sp=document.createElement('div');
+        sp.className='hw-sparkle';
+        const sz=1.5+Math.random()*3;
+        const angle=Math.random()*Math.PI*2;
+        const dist=30+Math.random()*70;
+        sp.style.cssText=`left:${cx-sz/2}px;top:${cy-sz/2}px;width:${sz}px;height:${sz}px;
+          background:${cols[Math.floor(Math.random()*cols.length)]};
+          --sx:${Math.cos(angle)*dist}px;--sy:${Math.sin(angle)*dist}px;
+          box-shadow:0 0 ${sz*3}px ${cols[0]};
+          animation-duration:${0.6+Math.random()*0.6}s;`;
+        scene.appendChild(sp);
+        setTimeout(()=>sp.remove(), 1200);
+      }
+    }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      let valid = true;
+      const checks = [
+        {id:'nama',   errId:'namaError',  min:2},
+        {id:'subjek', errId:'subjekError', min:3},
+        {id:'pesan',  errId:'pesanError',  min:10},
+      ];
+      const emailEl = document.getElementById('email');
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim());
+      if(!emailOk){ emailEl.classList.add('error'); document.getElementById('emailError').classList.add('show'); valid=false; }
+      else        { emailEl.classList.remove('error'); document.getElementById('emailError').classList.remove('show'); }
+      checks.forEach(c=>{
+        const el=document.getElementById(c.id);
+        const ok=el&&el.value.trim().length>=c.min;
+        if(!ok){el.classList.add('error');document.getElementById(c.errId).classList.add('show');valid=false;}
+        else   {el.classList.remove('error');document.getElementById(c.errId).classList.remove('show');}
+      });
+      if(!valid) return;
+
+      scene.classList.add('show');
+      resizeStarCanvas();
+      drawStars(0);
+      spawnFeathers();
+
+      /* Sparkle at letter drop moment (~47% through 5.2s = ~2.4s) */
+      setTimeout(spawnLetterSparkles, 2450);
+
+      /* Letter settles — add float class */
+      setTimeout(()=>letter.classList.add('landed'), 3700);
+
+      setTimeout(()=>msg.classList.add('show'), 4800);
+      setTimeout(()=>{
+        cancelAnimationFrame(starRaf);
+        scene.classList.remove('show');
+        msg.classList.remove('show');
+        letter.classList.remove('landed');
+        form.reset();
+        const note=form.querySelector('.form-note');
+        note.textContent='✦ Your message has been sent. I\'ll be in touch within 1–2 business days.';
+        note.style.color='#4e7860';
+      }, 7500);
+    });
+
+    function spawnFeathers(){
+      const cols=['#dde8f4','#c8d8ea','#eaf2fc','#f0f4fa','#ccd8ee'];
+      for(let i=0;i<20;i++){
+        setTimeout(()=>{
+          const f=document.createElement('div');
+          f.className='hw-feather';
+          f.style.left   = (12+Math.random()*76)+'%';
+          f.style.top    = (6+Math.random()*40)+'%';
+          const dur = 2.5+Math.random()*2.5;
+          f.style.animationDuration = dur+'s';
+          f.style.animationDelay   = (Math.random()*1.2)+'s';
+          const rot = (-30+Math.random()*60)+'deg';
+          const fx  = (-22+Math.random()*44)+'px';
+          f.style.setProperty('--fr', rot);
+          f.style.setProperty('--fx', fx);
+          f.style.transform = `rotate(${-20+Math.random()*40}deg)`;
+          const col=cols[Math.floor(Math.random()*cols.length)];
+          f.innerHTML=`<svg viewBox="0 0 10 28" width="10" height="28" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 1 C3.2 5,1.2 12,2.4 18 C3.2 22,4 26,5 27 C6 26,6.8 22,7.6 18 C8.8 12,6.8 5,5 1Z"
+                  fill="${col}" opacity="0.70"/>
+            <line x1="5" y1="1"  x2="5" y2="27"  stroke="${col}" stroke-width="0.55" opacity="0.45"/>
+            <line x1="5" y1="11" x2="2" y2="18"  stroke="${col}" stroke-width="0.30" opacity="0.32"/>
+            <line x1="5" y1="11" x2="8" y2="18"  stroke="${col}" stroke-width="0.30" opacity="0.32"/>
+            <line x1="5" y1="17" x2="2.5" y2="23" stroke="${col}" stroke-width="0.25" opacity="0.25"/>
+            <line x1="5" y1="17" x2="7.5" y2="23" stroke="${col}" stroke-width="0.25" opacity="0.25"/>
+          </svg>`;
+          scene.appendChild(f);
+          setTimeout(()=>f.remove(), (dur+1.5)*1000);
+        }, Math.random()*1400);
+      }
+    }
+  })();
+
+  </script>
+</body>
+</html>
