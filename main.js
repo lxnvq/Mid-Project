@@ -62,6 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
      ========================================== */
   const filterBtns = document.querySelectorAll('.filter-btn');
   const galleryItems = document.querySelectorAll('.gallery-item');
+  const galleryMain = document.querySelector('.gallery-main');
 
   if (filterBtns.length > 0) {
     filterBtns.forEach(function (btn) {
@@ -72,11 +73,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const filter = btn.getAttribute('data-filter');
 
-        galleryItems.forEach(function (item) {
-          const category = item.getAttribute('data-category');
-          if (filter === 'all' || category === filter) {
-            item.classList.remove('hidden');
-            // re-trigger fade
+        if (filter === 'all') {
+          // Kembali ke layout asli
+          if (galleryMain) galleryMain.classList.remove('filtered');
+          galleryItems.forEach(function (item) {
+            item.classList.remove('hidden', 'hidden-by-filter');
             item.style.opacity = '0';
             item.style.transform = 'translateY(16px)';
             setTimeout(function () {
@@ -84,13 +85,30 @@ document.addEventListener('DOMContentLoaded', function () {
               item.style.opacity = '1';
               item.style.transform = 'translateY(0)';
             }, 50);
-          } else {
-            item.classList.add('hidden');
-            item.style.opacity = '';
-            item.style.transform = '';
-            item.style.transition = '';
-          }
-        });
+          });
+        } else {
+          // Grid 4 kolom, sembunyikan yang tidak sesuai kategori
+          if (galleryMain) galleryMain.classList.add('filtered');
+          galleryItems.forEach(function (item) {
+            const category = item.getAttribute('data-category');
+            if (category === filter) {
+              item.classList.remove('hidden', 'hidden-by-filter');
+              item.style.opacity = '0';
+              item.style.transform = 'translateY(16px)';
+              setTimeout(function () {
+                item.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                item.style.opacity = '1';
+                item.style.transform = 'translateY(0)';
+              }, 50);
+            } else {
+              item.classList.add('hidden-by-filter');
+              item.classList.remove('hidden');
+              item.style.opacity = '';
+              item.style.transform = '';
+              item.style.transition = '';
+            }
+          });
+        }
       });
     });
   }

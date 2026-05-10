@@ -352,6 +352,37 @@ figcaption.gallery-caption .cat {
 figcaption.gallery-caption .title { font-family: var(--font-hp); font-size: 0.82rem; color: var(--text-white); }
 .gallery-item.hidden { display: none; }
 
+/* ── FILTERED GRID: 4-column equal layout ── */
+.gallery-main.filtered {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 4px !important;
+  padding: 40px !important;
+}
+.gallery-main.filtered .gallery-row {
+  display: contents;
+}
+.gallery-main.filtered .gallery-row-divider {
+  display: none !important;
+}
+.gallery-main.filtered .gallery-count {
+  grid-column: 1 / -1;
+  display: block;
+}
+.gallery-main.filtered .gallery-item {
+  width: 100% !important;
+  height: 260px !important;
+  aspect-ratio: unset !important;
+  min-width: unset !important;
+  flex: unset !important;
+}
+.gallery-main.filtered .gallery-item img {
+  height: 100% !important;
+}
+.gallery-main.filtered .gallery-item.hidden-by-filter {
+  display: none !important;
+}
+
 /* ── BLOG CARDS ── */
 .blog-cards-main {
   max-width: 900px; margin: 0 auto;
